@@ -1,0 +1,120 @@
+export const INITIAL_TASKS = [
+  {
+    id: 1,
+    title: 'Review Lecture Slides & Core Concepts',
+    quality: 'Summarize 5 key takeaways in my own words',
+    priority: 'Must Do',
+    duration: '25m',
+    done: false,
+    pinned: true,
+  },
+  {
+    id: 2,
+    title: 'Design & Test FocusNest UI Screens',
+    quality: 'Make every screen intuitive for classmates to score',
+    priority: 'Must Do',
+    duration: '25m',
+    done: false,
+    pinned: false,
+  },
+  {
+    id: 3,
+    title: 'Finish Weekly Lab Assignment #4',
+    quality: 'Double-check all test cases before submitting',
+    priority: 'Should Do',
+    duration: '45m',
+    done: false,
+    pinned: false,
+  },
+  {
+    id: 4,
+    title: 'Organize Study Notes & References',
+    quality: 'Group notes cleanly by chapter and topic',
+    priority: 'Bonus',
+    duration: '15m',
+    done: true,
+    pinned: false,
+  },
+];
+
+export const INITIAL_ENV_CHECKLIST = [
+  {
+    id: 'phone',
+    title: 'Put phone face-down & out of reach',
+    desc: 'Place your phone at least 1 meter away from your desk',
+    checked: true,
+  },
+  {
+    id: 'desk',
+    title: 'Clear distracting items off desk',
+    desc: 'Keep only your study tools, notebook, and water bottle',
+    checked: true,
+  },
+  {
+    id: 'tabs',
+    title: 'Close unrelated browser tabs',
+    desc: 'Keep only your study docs and learning tabs open',
+    checked: false,
+  },
+  {
+    id: 'dnd',
+    title: 'Turn on Do Not Disturb mode',
+    desc: 'Silence pop-ups, alerts, and group chat pings',
+    checked: false,
+  },
+];
+
+export const INITIAL_BLOCKED_APPS = [
+  { id: 'tiktok', name: 'TikTok', category: 'Short-form video', blocked: true },
+  { id: 'instagram', name: 'Instagram', category: 'Reels & social feed', blocked: true },
+  { id: 'messenger', name: 'Messenger / Telegram', category: 'Chat pop-ups', blocked: true },
+  { id: 'youtube', name: 'YouTube Shorts', category: 'Autoplay distractions', blocked: true },
+  { id: 'games', name: 'Mobile & PC Games', category: 'Entertainment', blocked: false },
+];
+
+export const FOCUS_TRACKS = [
+  {
+    id: 'lofi',
+    name: 'Lo-Fi Study Rain',
+    mood: 'Warm chords + soft rain',
+    desc: 'Gentle minor-7th ambient pad layered with soft window rain',
+    gradient: 'from-indigo-600 via-blue-600 to-cyan-500',
+    freqs: [220, 261.63, 329.63, 392.0],
+    cutoff: 560,
+    noiseCutoff: 740,
+    noiseLevel: 0.16,
+  },
+  {
+    id: 'cafe',
+    name: 'Cozy Rainy Café',
+    mood: 'Calm brown noise',
+    desc: 'Warm coffee-shop low ambience designed for deep reading',
+    gradient: 'from-amber-600 via-orange-600 to-rose-500',
+    freqs: [174.61, 220, 261.63, 329.63],
+    cutoff: 480,
+    noiseCutoff: 600,
+    noiseLevel: 0.24,
+  },
+  {
+    id: 'deep',
+    name: 'Deep Focus Space',
+    mood: 'Steady concentration',
+    desc: 'Smooth harmonic drone to block room noise and stay locked in',
+    gradient: 'from-violet-600 via-purple-600 to-fuchsia-600',
+    freqs: [196, 246.94, 293.66, 392.0],
+    cutoff: 500,
+    noiseCutoff: 500,
+    noiseLevel: 0.08,
+  },
+  {
+    id: 'forest',
+    name: 'Morning Forest Air',
+    mood: 'Light & refreshing',
+    desc: 'Airy soothing tones with a soft breeze for calm problem solving',
+    gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
+    freqs: [261.63, 329.63, 392.0, 493.88],
+    cutoff: 650,
+    noiseCutoff: 900,
+    noiseLevel: 0.11,
+  },
+];

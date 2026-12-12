@@ -1,0 +1,7 @@
+node_modules
+dist
+scripts
+*.pptx
+~$*
+PRESENTATION_GUIDE.md
+.git
