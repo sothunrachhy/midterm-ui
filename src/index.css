@@ -622,24 +622,18 @@ input[type='range']::-webkit-slider-thumb {
   transform: scale(0.95);
 }
 
-.lg-orb-sky {
-  background: radial-gradient(circle at 30% 24%, rgba(125, 211, 252, 0.62) 0%, rgba(37, 134, 240, 0.44) 65%, rgba(20, 88, 196, 0.4) 100%);
-}
-
-.lg-orb-pearl {
-  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.48) 0%, rgba(226, 232, 248, 0.28) 68%, rgba(186, 204, 236, 0.24) 100%);
-}
-
-.lg-orb-smoke {
-  background: radial-gradient(circle at 30% 24%, rgba(120, 108, 102, 0.46) 0%, rgba(56, 46, 44, 0.42) 70%, rgba(36, 30, 32, 0.48) 100%);
-}
-
-.lg-orb-bronze {
-  background: radial-gradient(circle at 30% 24%, rgba(236, 198, 176, 0.48) 0%, rgba(154, 118, 102, 0.36) 70%, rgba(118, 86, 74, 0.38) 100%);
-}
-
+/* True Neutral Adaptive Liquid Glass (refracts any wallpaper naturally) */
+.lg-orb-sky,
+.lg-orb-pearl,
+.lg-orb-smoke,
+.lg-orb-bronze,
 .lg-orb-blush {
-  background: radial-gradient(circle at 30% 24%, rgba(255, 244, 236, 0.48) 0%, rgba(238, 206, 194, 0.32) 70%, rgba(214, 178, 172, 0.28) 100%);
+  background: radial-gradient(
+    circle at 30% 24%,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 58%,
+    rgba(15, 28, 58, 0.16) 100%
+  );
 }
 
 /* Central Concentric Crystal Ring (Translucent so the 3D Owl Shines!) */
