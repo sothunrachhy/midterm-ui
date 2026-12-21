@@ -247,7 +247,7 @@ export default function App() {
   );
 
   const pinnedTask = useMemo(
-    () => tasks.find((t) => t.pinned && !t.done) || tasks.find((t) => !t.done) || tasks[0],
+    () => tasks.find((t) => t.pinned) || tasks.find((t) => !t.done) || tasks[0],
     [tasks]
   );
 
@@ -275,6 +275,13 @@ export default function App() {
   const activeDesktopBgUrl =
     activeThemeId === 'custom' && customThemeUrl ? customThemeUrl : activeTheme.desktopBg;
 
+  const broadcastSync = (patch) => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const bc = new BroadcastChannel('focusnest-sync');
+    bc.postMessage({ type: 'state-patch', patch });
+    bc.close();
+  };
+
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === 'fn_theme_id' && e.newValue) {
@@ -285,19 +292,28 @@ export default function App() {
 
     let bc = null;
     if (typeof BroadcastChannel !== 'undefined') {
-      bc = new BroadcastChannel('focusnest-theme');
+      bc = new BroadcastChannel('focusnest-sync');
       bc.onmessage = (e) => {
         const msg = e.data;
-        if (!msg || msg.type !== 'theme-change') return;
-        if (msg.customUrl) {
-          setCustomThemeUrl(msg.customUrl);
-        }
-        if (msg.themeId) {
-          setActiveThemeId(msg.themeId);
+        if (!msg || msg.type !== 'state-patch' || !msg.patch) return;
+        const p = msg.patch;
+        if (p.customThemeUrl) setCustomThemeUrl(p.customThemeUrl);
+        if (p.activeThemeId) {
+          setActiveThemeId(p.activeThemeId);
           setDownloadedThemeIds((prev) =>
-            prev.includes(msg.themeId) ? prev : [...prev, msg.themeId]
+            prev.includes(p.activeThemeId) ? prev : [...prev, p.activeThemeId]
           );
         }
+        if (p.tasks) setTasks(p.tasks);
+        if (p.envChecklist) setEnvChecklist(p.envChecklist);
+        if (p.blockedApps) setBlockedApps(p.blockedApps);
+        if (typeof p.shieldEnabled === 'boolean') setShieldEnabled(p.shieldEnabled);
+        if (typeof p.focusMinutesToday === 'number') setFocusMinutesToday(p.focusMinutesToday);
+        if (p.timerMode) setTimerMode(p.timerMode);
+        if (typeof p.timerPresetMins === 'number') setTimerPresetMins(p.timerPresetMins);
+        if (typeof p.timerSecondsLeft === 'number') setTimerSecondsLeft(p.timerSecondsLeft);
+        if (typeof p.timerRunning === 'boolean') setTimerRunning(p.timerRunning);
+        if (typeof p.pomodoroCount === 'number') setPomodoroCount(p.pomodoroCount);
       };
     }
 
@@ -315,74 +331,108 @@ export default function App() {
     try {
       localStorage.setItem('fn_theme_id', theme.id);
     } catch {}
-    if (typeof BroadcastChannel !== 'undefined') {
-      const bc = new BroadcastChannel('focusnest-theme');
-      bc.postMessage({ type: 'theme-change', themeId: theme.id });
-      bc.close();
-    }
+    broadcastSync({ activeThemeId: theme.id });
     showToast(isKh ? `ផ្ទៃ៖ ${theme.name}` : `Theme: ${theme.name}`);
   };
 
   const handleUploadCustomTheme = (url) => {
     setCustomThemeUrl(url);
     setActiveThemeId('custom');
-    if (typeof BroadcastChannel !== 'undefined') {
-      const bc = new BroadcastChannel('focusnest-theme');
-      bc.postMessage({ type: 'theme-change', themeId: 'custom', customUrl: url });
-      bc.close();
-    }
+    broadcastSync({ activeThemeId: 'custom', customThemeUrl: url });
     showToast(isKh ? 'បានដាក់រូបភាពផ្ទាល់ខ្លួន' : 'Custom wallpaper applied');
   };
 
   const handleAddTask = (newTask) => {
-    setTasks((prev) => [
-      { id: Date.now(), ...newTask, done: false, pinned: false },
-      ...prev,
-    ]);
+    setTasks((prev) => {
+      const next = [{ id: Date.now(), ...newTask, done: false, pinned: false }, ...prev];
+      broadcastSync({ tasks: next });
+      return next;
+    });
     showToast(`Added "${newTask.title}"`);
   };
 
   const handleToggleTask = (id) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t))
-    );
+    setTasks((prev) => {
+      const next = prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+      broadcastSync({ tasks: next });
+      return next;
+    });
   };
 
   const handlePinTask = (id) => {
-    setTasks((prev) => prev.map((t) => ({ ...t, pinned: t.id === id })));
-    showToast(isKh ? 'បានជ្រើសរើសសម្រាប់ផ្ដោតអារម្មណ៍' : 'Pinned to Focus Studio');
+    const target = tasks.find((t) => t.id === id);
+    const parsedMins = parseInt(String(target?.duration || '25'), 10);
+    const nextMins = Number.isNaN(parsedMins) || parsedMins <= 0 ? 25 : parsedMins;
+
+    const nextTasks = tasks.map((t) => ({ ...t, pinned: t.id === id }));
+    setTasks(nextTasks);
+    setTimerRunning(false);
+    setTimerMode('focus');
+    setTimerPresetMins(nextMins);
+    setTimerSecondsLeft(nextMins * 60);
+
+    broadcastSync({
+      tasks: nextTasks,
+      timerRunning: false,
+      timerMode: 'focus',
+      timerPresetMins: nextMins,
+      timerSecondsLeft: nextMins * 60,
+    });
+
+    showToast(
+      isKh
+        ? `បានភ្ជាប់ "${target?.title || 'Task'}" (${nextMins}m)`
+        : `Pinned "${target?.title || 'Task'}" · ${nextMins}m`
+    );
   };
 
   const handleDeleteTask = (id) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      broadcastSync({ tasks: next });
+      return next;
+    });
     showToast(isKh ? 'បានលុបកិច្ចការ' : 'Task removed');
   };
 
   const handleToggleShield = () => {
     setShieldEnabled((prev) => {
       const next = !prev;
+      broadcastSync({ shieldEnabled: next });
       showToast(next ? 'Distraction Shield active' : 'Distraction Shield paused');
       return next;
     });
   };
 
   const handleToggleEnvItem = (id) => {
-    setEnvChecklist((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item))
-    );
+    setEnvChecklist((prev) => {
+      const next = prev.map((item) =>
+        item.id === id ? { ...item, checked: !item.checked } : item
+      );
+      broadcastSync({ envChecklist: next });
+      return next;
+    });
   };
 
   const handleToggleAppBlock = (id) => {
-    setBlockedApps((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, blocked: !app.blocked } : app))
-    );
+    setBlockedApps((prev) => {
+      const next = prev.map((app) =>
+        app.id === id ? { ...app, blocked: !app.blocked } : app
+      );
+      broadcastSync({ blockedApps: next });
+      return next;
+    });
   };
 
   const handleAddBlockedApp = (name) => {
-    setBlockedApps((prev) => [
-      ...prev,
-      { id: `${Date.now()}`, name, category: 'Custom block', blocked: true },
-    ]);
+    setBlockedApps((prev) => {
+      const next = [
+        ...prev,
+        { id: `${Date.now()}`, name, category: 'Custom block', blocked: true },
+      ];
+      broadcastSync({ blockedApps: next });
+      return next;
+    });
     showToast(`Blocked ${name}`);
   };
 
@@ -500,13 +550,16 @@ export default function App() {
     }
 
     const nextCount = pomodoroCount + 1;
+    const nextFocusMins = focusMinutesToday + timerPresetMins;
     setPomodoroCount(nextCount);
-    setFocusMinutesToday((m) => m + timerPresetMins);
+    setFocusMinutesToday(nextFocusMins);
 
+    const nextTasks =
+      pinnedTask && !pinnedTask.done
+        ? tasks.map((t) => (t.id === pinnedTask.id ? { ...t, done: true } : t))
+        : tasks;
     if (pinnedTask && !pinnedTask.done) {
-      setTasks((prev) =>
-        prev.map((t) => (t.id === pinnedTask.id ? { ...t, done: true } : t))
-      );
+      setTasks(nextTasks);
     }
 
     const nextIsLong = nextCount % 4 === 0;
@@ -515,6 +568,16 @@ export default function App() {
     setTimerMode(nextMode);
     setTimerPresetMins(nextMins);
     setTimerSecondsLeft(nextMins * 60);
+
+    broadcastSync({
+      tasks: nextTasks,
+      pomodoroCount: nextCount,
+      focusMinutesToday: nextFocusMins,
+      timerRunning: false,
+      timerMode: nextMode,
+      timerPresetMins: nextMins,
+      timerSecondsLeft: nextMins * 60,
+    });
 
     setCompleteModalData({
       minutesEarned: timerPresetMins,
