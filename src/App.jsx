@@ -149,7 +149,9 @@ export default function App() {
   const [timerRunning, setTimerRunning] = useState(false);
 
   const [completeModalData, setCompleteModalData] = useState(null);
-  const [isAddPlanOpen, setIsAddPlanOpen] = useState(false);
+  const [isAddPlanOpen, setIsAddPlanOpen] = useState(
+    () => initialParams.get('add') === '1'
+  );
   const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(
     () => initialParams.get('themes') === '1'
   );

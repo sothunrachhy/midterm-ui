@@ -1,39 +1,33 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Flag, Plus, Sparkles, X } from 'lucide-react';
+import { Clock, Flag, Plus, X } from 'lucide-react';
 
 const PRIORITIES = [
   {
-    value: 'Must Do',
-    dot: 'bg-indigo-600',
+    value: 'High',
+    dot: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.9)]',
     activeClass:
-      'border-[#27328a] bg-indigo-50 text-[#1e2770] ring-2 ring-[#27328a]/15 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200',
+      'border-rose-300/85 bg-rose-400/24 text-white shadow-[0_6px_18px_rgba(244,63,94,0.28)]',
   },
   {
-    value: 'Should Do',
-    dot: 'bg-amber-500',
+    value: 'Med',
+    dot: 'bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)]',
     activeClass:
-      'border-amber-500 bg-amber-50 text-amber-800 ring-2 ring-amber-500/15 dark:border-amber-400 dark:bg-amber-500/20 dark:text-amber-200',
+      'border-amber-300/85 bg-amber-400/24 text-white shadow-[0_6px_18px_rgba(245,158,11,0.28)]',
   },
   {
-    value: 'Bonus',
-    dot: 'bg-emerald-500',
+    value: 'Low',
+    dot: 'bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.9)]',
     activeClass:
-      'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/15 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-200',
+      'border-sky-300/85 bg-sky-400/24 text-white shadow-[0_6px_18px_rgba(56,189,248,0.28)]',
   },
 ];
 
-const DURATIONS = [
-  { value: '15m', label: '15m' },
-  { value: '25m', label: '25m' },
-  { value: '45m', label: '45m' },
-  { value: '60m', label: '60m' },
-];
+const DURATIONS = ['15m', '25m', '45m', '60m'];
 
 export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
   const [title, setTitle] = useState('');
-  const [quality, setQuality] = useState('');
-  const [priority, setPriority] = useState('Must Do');
+  const [priority, setPriority] = useState('High');
   const [duration, setDuration] = useState('25m');
 
   const handleSubmit = (e) => {
@@ -41,13 +35,12 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
     if (!title.trim()) return;
     onAddTask({
       title: title.trim(),
-      quality: quality.trim() || 'Complete with calm, undivided focus',
+      quality: '',
       priority,
       duration,
     });
     setTitle('');
-    setQuality('');
-    setPriority('Must Do');
+    setPriority('High');
     setDuration('25m');
     onClose();
   };
@@ -59,84 +52,61 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
           onClick={onClose}
           className={`${
             isMobile
-              ? 'absolute inset-0 z-40 flex items-end bg-slate-950/50 backdrop-blur-[2px]'
-              : 'fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-xs'
+              ? 'absolute inset-0 z-40 flex items-end justify-center bg-slate-950/42 p-3 pb-6 backdrop-blur-[3px]'
+              : 'fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4 backdrop-blur-xs'
           }`}
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, y: 10 }}
-            animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
-            exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, y: 8 }}
+            initial={isMobile ? { y: 36, opacity: 0, scale: 0.97 } : { opacity: 0, scale: 0.94, y: 10 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={isMobile ? { y: 32, opacity: 0, scale: 0.97 } : { opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-            className={`w-full bg-white/88 backdrop-blur-2xl dark:bg-slate-900/90 ${
-              isMobile
-                ? 'rounded-t-[30px] border-t border-white/85 px-5 pt-3 pb-6 shadow-2xl dark:border-slate-700'
-                : 'max-w-md rounded-3xl border border-white/85 p-6 shadow-2xl dark:border-slate-700'
+            className={`w-full overflow-hidden rounded-[28px] border-[1.5px] border-white/60 bg-gradient-to-br from-[#102e62]/88 via-[#1a407a]/82 to-[#253668]/88 text-white shadow-[0_24px_60px_rgba(8,20,54,0.48),inset_0_1.5px_1.5px_rgba(255,255,255,0.68)] backdrop-blur-2xl ${
+              isMobile ? 'max-w-[420px] px-4 pt-3 pb-4' : 'max-w-[420px] p-6'
             }`}
           >
             {isMobile && (
-              <div className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/35" />
             )}
 
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  Add to Study Plan
-                </h3>
-                <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Define what to do and what doing it well looks like.
-                </p>
-              </div>
+            {/* Minimal Header */}
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[17px] font-extrabold tracking-tight text-white">
+                New Task
+              </h3>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close add plan"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white cursor-pointer"
+                aria-label="Close"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/35 bg-white/14 text-white/85 transition hover:bg-white/25 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-              {/* Task Title */}
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              {/* Task Input */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Task
-                </label>
                 <input
                   type="text"
                   autoFocus
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Review Chapter 5 notes"
+                  placeholder="Task name..."
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#27328a] focus:bg-white focus:ring-2 focus:ring-[#27328a]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-indigo-400"
+                  className="w-full rounded-2xl border border-white/40 bg-white/14 px-4 py-3 text-sm font-bold text-white outline-none transition placeholder:text-white/55 focus:border-white/85 focus:bg-white/20"
                 />
               </div>
 
-              {/* Doing It Well Goal */}
+              {/* Priority Glass Pills */}
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-                  What does doing it well mean?
-                </label>
-                <input
-                  type="text"
-                  value={quality}
-                  onChange={(e) => setQuality(e.target.value)}
-                  placeholder="e.g., Write 5 takeaways in my own words"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#27328a] focus:bg-white focus:ring-2 focus:ring-[#27328a]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-indigo-400"
-                />
-              </div>
-
-              {/* Priority Pill Selector (Replaces native dropdown) */}
-              <div>
-                <label className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <Flag className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+                <label className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white/75">
+                  <Flag className="h-3 w-3 text-sky-200" />
                   Priority
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -147,41 +117,41 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
                         key={item.value}
                         type="button"
                         onClick={() => setPriority(item.value)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
+                        className={`flex items-center justify-center gap-1.5 rounded-full border py-2 text-xs font-extrabold transition active:scale-[0.97] cursor-pointer ${
                           selected
                             ? item.activeClass
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+                            : 'border-white/30 bg-white/10 text-white/80 hover:border-white/55 hover:bg-white/18'
                         }`}
                       >
                         <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
-                        <span className="truncate">{item.value}</span>
+                        <span>{item.value}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Time Pill Selector (Replaces native dropdown) */}
+              {/* Focus Time Glass Pills */}
               <div>
-                <label className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                  Focus Time
+                <label className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white/75">
+                  <Clock className="h-3 w-3 text-sky-200" />
+                  Focus
                 </label>
                 <div className="grid grid-cols-4 gap-2">
-                  {DURATIONS.map((item) => {
-                    const selected = duration === item.value;
+                  {DURATIONS.map((val) => {
+                    const selected = duration === val;
                     return (
                       <button
-                        key={item.value}
+                        key={val}
                         type="button"
-                        onClick={() => setDuration(item.value)}
-                        className={`rounded-xl border py-2 text-xs font-bold tabular-nums transition active:scale-[0.97] cursor-pointer ${
+                        onClick={() => setDuration(val)}
+                        className={`rounded-full border py-2 text-xs font-extrabold tabular-nums transition active:scale-[0.97] cursor-pointer ${
                           selected
-                            ? 'border-[#27328a] bg-[#27328a] text-white shadow-sm shadow-indigo-900/20'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+                            ? 'border-white/90 bg-white/95 text-[#103875] shadow-md'
+                            : 'border-white/30 bg-white/10 text-white/85 hover:border-white/55 hover:bg-white/18'
                         }`}
                       >
-                        {item.label}
+                        {val}
                       </button>
                     );
                   })}
@@ -189,20 +159,20 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
               </div>
 
               {/* Footer Actions */}
-              <div className="flex items-center gap-2.5 pt-2">
+              <div className="flex items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
+                  className="rounded-full border border-white/35 bg-white/12 px-4 py-2.5 text-xs font-extrabold text-white/85 transition hover:bg-white/22 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 active:scale-[0.99] cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/75 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_10px_24px_rgba(37,99,235,0.4)] transition hover:brightness-110 active:scale-[0.99] cursor-pointer"
                 >
-                  <Plus className="h-4 w-4" />
-                  Add to Plan
+                  <Plus className="h-4 w-4 stroke-[2.6]" />
+                  Add
                 </button>
               </div>
             </form>
