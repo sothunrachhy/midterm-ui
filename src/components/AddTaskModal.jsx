@@ -72,10 +72,10 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
             animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
             exit={isMobile ? { y: '100%' } : { opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-            className={`w-full bg-white dark:bg-slate-900 ${
+            className={`w-full bg-white/88 backdrop-blur-2xl dark:bg-slate-900/90 ${
               isMobile
-                ? 'rounded-t-[28px] border-t border-slate-200 px-5 pt-3 pb-6 shadow-2xl dark:border-slate-800'
-                : 'max-w-md rounded-3xl border border-slate-200 p-6 shadow-2xl dark:border-slate-800'
+                ? 'rounded-t-[30px] border-t border-white/85 px-5 pt-3 pb-6 shadow-2xl dark:border-slate-700'
+                : 'max-w-md rounded-3xl border border-white/85 p-6 shadow-2xl dark:border-slate-700'
             }`}
           >
             {isMobile && (
@@ -199,7 +199,7 @@ export default function AddTaskModal({ open, isMobile, onClose, onAddTask }) {
                 </button>
                 <button
                   type="submit"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2445b9] to-[#3458da] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-900/20 transition hover:brightness-110 active:scale-[0.99] cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 active:scale-[0.99] cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                   Add to Plan

@@ -20,60 +20,58 @@ export default function TasksScreen({
     return true;
   });
 
-  const priorityBadge = (p) => {
-    if (p === 'Must Do') {
-      return 'border border-indigo-200 bg-indigo-100 text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/20 dark:text-indigo-200';
-    }
-    if (p === 'Should Do') {
-      return 'border border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-200';
-    }
-    return 'border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
+  const priorityDot = (p) => {
+    if (p === 'High' || p === 'Must Do') return 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]';
+    if (p === 'Med' || p === 'Should Do') return 'bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]';
+    return 'bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.8)]';
   };
 
   const completedCount = tasks.filter((t) => t.done).length;
+  const pct = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+  const r = 13;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - pct / 100);
 
   return (
-    <div
-      className={`rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900 ${
-        isMobile ? 'p-3.5' : 'p-6'
-      }`}
-    >
-      <div
-        className={`flex flex-wrap items-center justify-between gap-2.5 ${
-          isMobile ? 'mb-3' : 'mb-5'
-        }`}
-      >
-        <div>
-          <h3
-            className={`font-extrabold text-slate-900 dark:text-white ${
-              isMobile ? 'text-sm' : 'text-base'
-            }`}
-          >
-            {isKh ? 'ផែនការសិក្សាថ្ងៃនេះ' : "Today's Study Plan"}
-          </h3>
-          <p
-            className={`mt-0.5 font-medium text-slate-600 dark:text-slate-300 ${
-              isMobile ? 'text-[11px]' : 'text-sm'
-            }`}
-          >
-            {completedCount} / {tasks.length}{' '}
-            {isKh
-              ? 'បានបញ្ចប់ • ចុច Pin ដើម្បីផ្ដោតអារម្មណ៍'
-              : 'completed • Pin a task to focus on it'}
-          </p>
+    <div className={isMobile ? 'space-y-3 pt-1 pb-2' : 'mx-auto max-w-4xl space-y-4 pt-2'}>
+      {/* Floating Top Glass Controls Bar */}
+      <div className="flex items-center justify-between gap-2.5">
+        {/* Mini Circular Progress Ring Pill */}
+        <div className="inline-flex items-center gap-2 rounded-full border-[1.25px] border-white/65 bg-[#102e62]/42 py-1 pr-3.5 pl-1.5 text-white shadow-[0_8px_22px_rgba(10,28,72,0.22),inset_0_1px_1px_rgba(255,255,255,0.6)] backdrop-blur-xl">
+          <div className="relative grid h-8 w-8 place-items-center">
+            <svg viewBox="0 0 34 34" className="h-full w-full -rotate-90">
+              <circle cx="17" cy="17" r={r} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="3.2" />
+              <circle
+                cx="17"
+                cy="17"
+                r={r}
+                fill="none"
+                stroke="#7dd3fc"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeDasharray={c}
+                strokeDashoffset={off}
+              />
+            </svg>
+            <span className="absolute text-[9px] font-extrabold tabular-nums">{pct}%</span>
+          </div>
+          <span className="text-xs font-extrabold tabular-nums">
+            {completedCount}/{tasks.length}
+          </span>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+        {/* Floating Segmented Filter Capsule */}
+        <div className="inline-flex rounded-full border-[1.25px] border-white/65 bg-[#102e62]/36 p-1 shadow-[0_8px_22px_rgba(10,28,72,0.2),inset_0_1px_1px_rgba(255,255,255,0.6)] backdrop-blur-xl">
           {['all', 'active', 'done'].map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
-              className={`rounded-lg font-bold capitalize transition cursor-pointer ${
-                isMobile ? 'px-2.5 py-1 text-[11px]' : 'px-3.5 py-1.5 text-xs'
+              className={`rounded-full font-extrabold capitalize transition cursor-pointer ${
+                isMobile ? 'px-3 py-1 text-[11px]' : 'px-4 py-1 text-xs'
               } ${
                 filter === tab
-                  ? 'bg-[#27328a] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  ? 'bg-white/95 text-[#103875] shadow-xs'
+                  : 'text-white/85 hover:text-white'
               }`}
             >
               {tab}
@@ -82,24 +80,22 @@ export default function TasksScreen({
         </div>
       </div>
 
-      <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
+      {/* Floating Individual Frosted Liquid Glass Task Pills */}
+      <div className={isMobile ? 'space-y-2.5' : 'space-y-3'}>
         <AnimatePresence mode="popLayout">
           {filteredTasks.length === 0 ? (
             <motion.div
               key="empty"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
-              className="flex flex-col items-center py-10 text-center"
+              className="flex flex-col items-center rounded-[26px] border-[1.5px] border-white/55 bg-[#102e62]/38 py-12 text-center backdrop-blur-2xl"
             >
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {isKh ? 'មិនមានកិច្ចការទេ' : 'No tasks in this view yet.'}
-              </p>
               <button
                 onClick={onOpenAdd}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#27328a] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1f2870] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg cursor-pointer"
               >
-                <Plus className="h-3.5 w-3.5" />
-                {isKh ? 'បន្ថែមផែនការ' : 'Add Plan'}
+                <Plus className="h-4 w-4" />
+                {isKh ? 'បន្ថែម' : 'Add'}
               </button>
             </motion.div>
           ) : (
@@ -107,115 +103,71 @@ export default function TasksScreen({
               <motion.div
                 key={task.id}
                 layout
-                initial={{ opacity: 0, y: 6 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className={`flex items-start first:pt-1.5 last:pb-0.5 ${
-                  isMobile ? 'gap-2.5 py-3' : 'gap-4 py-4.5'
+                className={`flex items-center rounded-[22px] border-[1.35px] text-white backdrop-blur-2xl transition ${
+                  isMobile ? 'gap-2.5 px-3.5 py-3' : 'gap-4 px-5 py-4'
+                } ${
+                  task.pinned && !task.done
+                    ? 'border-sky-200/80 bg-gradient-to-r from-[#133b7c]/58 via-[#1e549e]/48 to-[#2468b8]/46 shadow-[0_14px_34px_rgba(14,42,96,0.28),inset_0_1.5px_1.5px_rgba(255,255,255,0.72)]'
+                    : 'border-white/55 bg-gradient-to-r from-[#102e62]/46 via-[#1a3e76]/38 to-[#253668]/42 shadow-[0_12px_28px_rgba(10,28,72,0.22),inset_0_1.5px_1px_rgba(255,255,255,0.58)]'
                 }`}
               >
+                {/* Check Circle */}
                 <button
                   onClick={() => onToggleTask(task.id)}
-                  aria-label="Toggle task complete"
-                  className={`mt-0.5 grid shrink-0 place-items-center rounded-md border-2 transition cursor-pointer ${
-                    isMobile ? 'h-5 w-5' : 'h-6 w-6 rounded-lg'
+                  aria-label="Toggle task"
+                  className={`grid shrink-0 place-items-center rounded-full border-2 transition cursor-pointer ${
+                    isMobile ? 'h-6 w-6' : 'h-6.5 w-6.5'
                   } ${
                     task.done
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-slate-400 bg-white hover:border-[#27328a] dark:border-slate-500 dark:bg-slate-900'
+                      ? 'border-emerald-300 bg-emerald-400 text-slate-950 shadow-[0_0_12px_rgba(52,211,153,0.65)]'
+                      : 'border-white/60 bg-white/12 hover:border-white'
                   }`}
                 >
-                  {task.done && (
-                    <Check
-                      className={isMobile ? 'h-3 w-3 stroke-[3]' : 'h-4 w-4 stroke-[3]'}
-                    />
-                  )}
+                  {task.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                 </button>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`font-bold leading-snug ${
-                        isMobile ? 'text-[13px]' : 'text-base'
-                      } ${
-                        task.done
-                          ? 'text-slate-400 line-through dark:text-slate-500'
-                          : 'text-slate-900 dark:text-white'
-                      }`}
-                    >
-                      {task.title}
-                    </span>
-                    {task.pinned && !task.done && (
-                      <span
-                        className={`rounded-full bg-[#27328a] font-bold text-white ${
-                          isMobile ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs'
-                        }`}
-                      >
-                        Pinned
-                      </span>
-                    )}
-                  </div>
-
-                  <p
-                    className={`mt-0.5 font-medium leading-snug text-slate-600 dark:text-slate-300 ${
-                      isMobile ? 'text-[11px]' : 'mt-1 text-sm text-slate-700'
-                    }`}
+                {/* Priority Dot + Title */}
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${priorityDot(task.priority)}`} />
+                  <span
+                    className={`truncate font-extrabold tracking-tight ${
+                      isMobile ? 'text-[14px]' : 'text-[15.5px]'
+                    } ${task.done ? 'text-white/50 line-through' : 'text-white drop-shadow-xs'}`}
                   >
-                    {task.quality}
-                  </p>
-
-                  <div
-                    className={`flex flex-wrap items-center gap-1.5 ${
-                      isMobile ? 'mt-2' : 'mt-3 gap-2'
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex items-center rounded-full font-bold ${
-                        isMobile ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-xs'
-                      } ${priorityBadge(task.priority)}`}
-                    >
-                      {task.priority}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 font-bold tabular-nums text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${
-                        isMobile ? 'px-2 py-0.5 text-[10px]' : 'gap-1.5 px-3 py-1 text-xs'
-                      }`}
-                    >
-                      <Clock
-                        className={`text-slate-600 dark:text-slate-300 ${
-                          isMobile ? 'h-3 w-3' : 'h-3.5 w-3.5'
-                        }`}
-                      />
-                      {task.duration}
-                    </span>
-                  </div>
+                    {task.title}
+                  </span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                {/* Duration Glass Pill */}
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/40 bg-white/14 px-2.5 py-1 text-[11px] font-bold tabular-nums text-white/95">
+                  <Clock className="h-3 w-3 text-sky-200" />
+                  {task.duration}
+                </span>
+
+                {/* Pin & Delete Circular Glass Orbs */}
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     onClick={() => onPinTask(task.id)}
-                    title="Pin to Focus Studio"
-                    className={`inline-flex items-center gap-1.5 rounded-lg border font-bold transition cursor-pointer ${
-                      isMobile ? 'p-1.5 text-[11px]' : 'rounded-xl px-3 py-2 text-xs'
-                    } ${
+                    aria-label="Pin task"
+                    title="Pin"
+                    className={`grid h-8 w-8 place-items-center rounded-full border transition cursor-pointer ${
                       task.pinned
-                        ? 'border-[#27328a] bg-[#27328a] text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:border-[#27328a] hover:text-[#27328a] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        ? 'border-white/85 bg-gradient-to-br from-[#38bdf8] to-[#2563eb] text-white shadow-[0_4px_14px_rgba(37,99,235,0.45)]'
+                        : 'border-white/40 bg-white/14 text-white/85 hover:bg-white/26 hover:text-white'
                     }`}
                   >
-                    <Pin className={isMobile ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
-                    {!isMobile && (
-                      <span className="hidden sm:inline">{task.pinned ? 'Focused' : 'Pin'}</span>
-                    )}
+                    <Pin className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => onDeleteTask(task.id)}
                     aria-label="Delete task"
-                    className={`rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer ${
-                      isMobile ? 'p-1.5' : 'rounded-xl p-2'
-                    }`}
+                    title="Delete"
+                    className="grid h-8 w-8 place-items-center rounded-full border border-white/35 bg-white/12 text-white/75 transition hover:border-rose-300/80 hover:bg-rose-500/35 hover:text-white cursor-pointer"
                   >
-                    <Trash2 className={isMobile ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </motion.div>

@@ -2,12 +2,16 @@ import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Check,
+  CloudRain,
+  Coffee,
   Link2,
   Music,
   Pause,
   Play,
   RotateCcw,
+  Sparkles,
   Trash2,
+  Trees,
   Upload,
   Volume2,
   VolumeX,
@@ -15,7 +19,20 @@ import {
 } from 'lucide-react';
 import { FOCUS_TRACKS } from '../data/initialData';
 
-const BAR_HEIGHTS = [16, 30, 22, 38, 26, 34, 14, 32, 40, 24, 34, 20, 36, 28, 30, 18, 26, 34, 22, 16];
+const BAR_HEIGHTS = [10, 22, 14, 26, 18, 24, 12, 22, 28, 16, 24, 14, 24, 18, 20, 12];
+
+const TRACK_META = {
+  lofi: { short: 'Rain', icon: CloudRain },
+  cafe: { short: 'Café', icon: Coffee },
+  deep: { short: 'Space', icon: Sparkles },
+  forest: { short: 'Forest', icon: Trees },
+};
+
+const POMODORO_PRESETS = [
+  { id: 'focus', mins: 25, label: '25m', en: 'Focus', kh: 'ផ្ដោត' },
+  { id: 'short', mins: 5, label: '5m', en: 'Break', kh: 'សម្រាក' },
+  { id: 'long', mins: 15, label: '15m', en: 'Long', kh: 'សម្រាកវែង' },
+];
 
 function extractYouTubeId(input) {
   if (!input) return null;
@@ -43,6 +60,8 @@ export default function StudioScreen({
   lang,
   pinnedTask,
   shieldEnabled,
+  timerMode = 'focus',
+  pomodoroCount = 1,
   timerPresetMins,
   timerSecondsLeft,
   timerRunning,
@@ -81,9 +100,22 @@ export default function StudioScreen({
   const mins = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
   const secs = String(timerSecondsLeft % 60).padStart(2, '0');
 
-  const ringRadius = 94;
+  const ringRadius = 96;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - progress);
+  const ringOffset = ringCircumference * (1 - Math.max(0.02, progress));
+
+  const ringStops =
+    timerMode === 'focus'
+      ? ['#7dd3fc', '#ffffff', '#fde68a']
+      : timerMode === 'short'
+        ? ['#34d399', '#ffffff', '#7dd3fc']
+        : ['#7dd3fc', '#ffffff', '#c4b5fd'];
+  const haloClass =
+    timerMode === 'focus'
+      ? 'from-sky-400/45 via-cyan-200/35 to-amber-200/40'
+      : timerMode === 'short'
+        ? 'from-emerald-400/45 via-cyan-200/35 to-sky-300/35'
+        : 'from-sky-400/45 via-indigo-200/35 to-purple-300/35';
 
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files || []);
@@ -98,17 +130,13 @@ export default function StudioScreen({
     e.preventDefault();
     const videoId = extractYouTubeId(ytInput);
     if (!videoId) {
-      setYtError(
-        isKh
-          ? 'សូមបញ្ចូលតំណភ្ជាប់ YouTube ឱ្យបានត្រឹមត្រូវ'
-          : 'Please paste a valid YouTube link (youtube.com or youtu.be)'
-      );
+      setYtError(isKh ? 'តំណ YouTube មិនត្រឹមត្រូវ' : 'Invalid YouTube link');
       return;
     }
     setYtError('');
     onAddYouTubeTrack({
       id: videoId,
-      title: ytTitle.trim() || `YouTube Track (${videoId})`,
+      title: ytTitle.trim() || `YouTube (${videoId})`,
     });
     setYtInput('');
     setYtTitle('');
@@ -116,258 +144,281 @@ export default function StudioScreen({
 
   return (
     <div
-      className={`grid items-start gap-5 ${
-        isMobile ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-[1.1fr_1fr]'
+      className={`grid flex-1 items-center ${
+        isMobile
+          ? 'min-h-full grid-cols-1 content-center gap-3 pt-0.5 pb-1 md:gap-6'
+          : 'min-h-[calc(100vh-130px)] grid-cols-1 gap-8 lg:grid-cols-[1.08fr_0.92fr]'
       }`}
     >
-      {/* Left: Focus Timer */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                shieldEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-              }`}
-            />
-            {shieldEnabled
-              ? isKh
-                ? 'ការពារការរំខានបើក'
-                : 'Shield Active'
-              : isKh
-              ? 'ការពារបានបិទ'
-              : 'Shield Off'}
-          </div>
+      {/* ==================== LEFT / TOP: FLOATING CRYSTAL TIMER ORB ==================== */}
+      <div className="flex flex-col items-center justify-center">
+        {/* Floating Preset Glass Capsule + Shield Dot */}
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`h-2.5 w-2.5 rounded-full ${
+              shieldEnabled
+                ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]'
+                : 'bg-white/40'
+            }`}
+            title={shieldEnabled ? 'Shield ON' : 'Shield Off'}
+          />
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-800/70">
-            {[
-              { mins: 25, label: '25m' },
-              { mins: 45, label: '45m' },
-              { mins: 5, label: isKh ? 'សម្រាក' : 'Break' },
-            ].map((p) => (
-              <button
-                key={p.mins}
-                onClick={() => onSelectPreset(p.mins)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
-                  timerPresetMins === p.mins
-                    ? 'bg-[#27328a] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+          <div className="inline-flex rounded-full border-[1.25px] border-white/70 bg-slate-900/24 p-1 shadow-[0_8px_22px_rgba(12,32,74,0.2),inset_0_1px_1px_rgba(255,255,255,0.65)] backdrop-blur-xl">
+            {POMODORO_PRESETS.map((p) => {
+              const active = timerMode === p.id;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => onSelectPreset(p.mins, p.id)}
+                  className={`rounded-full px-3.5 py-1 text-xs font-extrabold tabular-nums transition cursor-pointer ${
+                    active
+                      ? 'bg-white/95 text-[#103875] shadow-sm'
+                      : 'text-white/90 hover:text-white'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Circular Timer */}
-        <div className="my-7 flex flex-col items-center justify-center">
-          <div className="relative h-56 w-56">
-            <svg className="h-full w-full -rotate-90" viewBox="0 0 212 212">
+        {/* Hero Floating Crystal Liquid Glass Timer Orb */}
+        <div className={`relative flex items-center justify-center ${isMobile ? 'my-3' : 'my-8'}`}>
+          {/* Subtle Ambient Breathing Halo */}
+          <motion.div
+            animate={
+              timerRunning
+                ? { scale: [1, 1.08, 1], opacity: [0.48, 0.74, 0.48] }
+                : { scale: 1, opacity: 0.38 }
+            }
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            className={`pointer-events-none absolute rounded-full bg-gradient-to-tr blur-2xl ${haloClass} ${
+              isMobile ? 'h-48 w-48' : 'h-72 w-72'
+            }`}
+          />
+
+          {/* Outer Concentric Frosted Glass Orb */}
+          <div
+            className={`relative grid place-items-center rounded-full border-[1.75px] border-white/75 bg-gradient-to-br from-white/30 via-sky-200/16 to-slate-900/24 shadow-[0_24px_60px_rgba(10,28,72,0.28),inset_0_2px_4px_rgba(255,255,255,0.75)] backdrop-blur-xl ${
+              isMobile
+                ? 'h-[168px] w-[168px] min-[390px]:h-[188px] min-[390px]:w-[188px] md:h-[256px] md:w-[256px]'
+                : 'h-[276px] w-[276px]'
+            }`}
+          >
+            <svg className="h-[92%] w-[92%] -rotate-90" viewBox="0 0 216 216">
+              <defs>
+                <linearGradient id="fnTimerCrystal" x1="0" y1="0" x2="216" y2="216" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor={ringStops[0]} />
+                  <stop offset="52%" stopColor={ringStops[1]} />
+                  <stop offset="100%" stopColor={ringStops[2]} />
+                </linearGradient>
+              </defs>
               <circle
-                cx="106"
-                cy="106"
+                cx="108"
+                cy="108"
                 r={ringRadius}
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="5"
-                className="text-slate-100 dark:text-slate-800"
+                stroke="rgba(255,255,255,0.24)"
+                strokeWidth="6"
               />
               <motion.circle
-                cx="106"
-                cy="106"
+                cx="108"
+                cy="108"
                 r={ringRadius}
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="5"
+                stroke="url(#fnTimerCrystal)"
+                strokeWidth="7"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 animate={{ strokeDashoffset: ringOffset }}
                 transition={{ duration: 0.4, ease: 'easeOut' }}
-                className="text-[#27328a] dark:text-indigo-400"
               />
             </svg>
+
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+              {/* Countdown Digits */}
+              <span
+                className={`font-extrabold leading-none tracking-tight tabular-nums text-white drop-shadow-[0_3px_14px_rgba(10,28,72,0.5)] ${
+                  isMobile
+                    ? 'text-[36px] min-[390px]:text-[40px] md:text-[54px]'
+                    : 'text-[58px]'
+                }`}
+              >
                 {mins}:{secs}
               </span>
-              <span className="mt-2 max-w-[155px] truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {pinnedTask ? pinnedTask.title : 'Deep Focus'}
-              </span>
+
+              {(timerMode !== 'focus' || pinnedTask) && (
+                <span className="mt-2 max-w-[144px] truncate rounded-full border border-white/40 bg-slate-900/24 px-2.5 py-0.5 text-[11px] font-bold text-white/95 backdrop-blur-md">
+                  {timerMode === 'focus'
+                    ? pinnedTask.title
+                    : timerMode === 'short'
+                      ? isKh ? 'សម្រាក' : 'Break'
+                      : isKh ? 'សម្រាកវែង' : 'Long Break'}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2.5">
+        {/* Floating Circular Glass Transport Controls (↺  ▶  ✓) */}
+        <div className="flex items-center justify-center gap-4">
           <button
             onClick={onResetTimer}
             aria-label="Reset timer"
-            className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+            title="Reset"
+            className="grid h-12 w-12 place-items-center rounded-full border-[1.25px] border-white/75 bg-slate-900/24 text-white shadow-[0_10px_24px_rgba(10,28,72,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.65)] backdrop-blur-xl transition hover:scale-105 hover:bg-slate-900/36 active:scale-95 cursor-pointer"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4.5 w-4.5" />
           </button>
 
-          <button
-            onClick={onToggleTimer}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#27328a] px-7 text-sm font-bold text-white transition hover:bg-[#1f2870] active:scale-[0.98] cursor-pointer"
-          >
-            {timerRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            {timerRunning ? (isKh ? 'ផ្អាក' : 'Pause') : isKh ? 'ចាប់ផ្ដើម' : 'Start Focus'}
-          </button>
+          <div className="lg-fab-halo">
+            <button
+              onClick={onToggleTimer}
+              aria-label={timerRunning ? 'Pause' : 'Start Focus'}
+              title={timerRunning ? 'Pause' : 'Start'}
+              className="lg-fab-blue grid h-14 w-14 place-items-center text-white transition hover:scale-105 active:scale-95 cursor-pointer"
+            >
+              {timerRunning ? (
+                <Pause className="h-6 w-6 fill-current drop-shadow-xs" />
+              ) : (
+                <Play className="h-6 w-6 translate-x-[1.5px] fill-current drop-shadow-xs" />
+              )}
+            </button>
+          </div>
 
           <button
             onClick={onCompleteSession}
             aria-label="Complete session"
-            title="Mark session complete"
-            className="grid h-11 w-11 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400 cursor-pointer"
+            title="Done"
+            className="grid h-12 w-12 place-items-center rounded-full border-[1.25px] border-emerald-200/80 bg-emerald-500/35 text-white shadow-[0_10px_24px_rgba(16,185,129,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.7)] backdrop-blur-xl transition hover:scale-105 hover:bg-emerald-500/50 active:scale-95 cursor-pointer"
           >
-            <Check className="h-4.5 w-4.5" />
+            <Check className="h-5 w-5 stroke-[2.6]" />
           </button>
         </div>
-
-        {pinnedTask && (
-          <div className="mt-6 border-t border-slate-100 pt-4 text-center dark:border-slate-800">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {isKh ? 'គោលដៅ៖ ' : 'Doing it well: '}
-              {pinnedTask.quality}
-            </span>
-          </div>
-        )}
       </div>
 
-      {/* Right: Upgraded Focus Music Player (Ambient + My MP3 + YouTube) */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              {isKh ? 'តន្ត្រីជំនួយការផ្ដោតអារម្មណ៍' : 'Focus Music Player'}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isKh
-                ? 'សំឡេងធម្មជាតិ, MP3 ផ្ទាល់ខ្លួន ឬ YouTube'
-                : 'Built-in ambient, your MP3 songs, or YouTube'}
-            </p>
+      {/* ==================== RIGHT / BOTTOM: FROSTED GLASS SOUND DECK ==================== */}
+      <div
+        className={`rounded-[26px] border-[1.5px] border-white/65 bg-gradient-to-br from-[#102e62]/46 via-[#1a407a]/38 to-[#253668]/46 text-white shadow-[0_18px_42px_rgba(10,28,72,0.26),inset_0_1.5px_1.5px_rgba(255,255,255,0.68)] backdrop-blur-2xl ${
+          isMobile ? 'p-3.5' : 'p-6'
+        }`}
+      >
+        {/* Compact Header: Source Pills + Live Play Orb */}
+        <div className={`flex items-center justify-between gap-2 ${isMobile ? 'mb-3' : 'mb-4'}`}>
+          <div className="inline-flex rounded-full border border-white/50 bg-white/14 p-0.5 backdrop-blur-md">
+            {[
+              { id: 'ambient', label: isKh ? 'ធម្មជាតិ' : 'Ambient', icon: Music },
+              { id: 'mp3', label: 'MP3', icon: Upload },
+              { id: 'youtube', label: 'YT', icon: Youtube },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = musicTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setMusicTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
+                    active
+                      ? 'bg-white/95 text-[#103875] shadow-xs'
+                      : 'text-white/85 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {musicTab !== 'youtube' && (
             <button
               onClick={onToggleMusic}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer ${
+              aria-label={isPlayingMusic ? 'Pause sound' : 'Play sound'}
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/80 shadow-md transition hover:scale-105 active:scale-95 cursor-pointer ${
                 isPlayingMusic
-                  ? 'bg-emerald-600 hover:bg-emerald-700'
-                  : 'bg-[#27328a] hover:bg-[#1f2870]'
+                  ? 'bg-emerald-400 text-slate-950'
+                  : 'bg-white/95 text-[#1d4ed8]'
               }`}
             >
-              {isPlayingMusic ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {isPlayingMusic ? (isKh ? 'ផ្អាក' : 'Pause') : isKh ? 'ចាក់' : 'Play'}
+              {isPlayingMusic ? (
+                <Pause className="h-4 w-4 fill-current" />
+              ) : (
+                <Play className="h-4 w-4 translate-x-[1px] fill-current" />
+              )}
             </button>
           )}
         </div>
 
-        {/* Source Switcher Tabs */}
-        <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
-          {[
-            { id: 'ambient', label: isKh ? 'ធម្មជាតិ' : 'Ambient', icon: Music },
-            { id: 'mp3', label: isKh ? 'MP3 ខ្ញុំ' : 'My MP3', icon: Upload },
-            { id: 'youtube', label: 'YouTube', icon: Youtube },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = musicTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setMusicTab(tab.id)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition cursor-pointer ${
-                  active
-                    ? 'bg-[#27328a] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ==================== TAB 1 & 2: VISUALIZER + AMBIENT / MP3 ==================== */}
         {musicTab !== 'youtube' ? (
           <>
-            {/* Navy Visualizer */}
-            <div className="rounded-2xl bg-[#13173a] p-5 text-white">
-              <div className="mb-4 flex h-11 items-end justify-between gap-1">
-                {BAR_HEIGHTS.map((h, i) => (
-                  <motion.span
-                    key={i}
-                    className="flex-1 rounded-full bg-indigo-400/90"
-                    animate={
-                      isPlayingMusic
-                        ? { height: [6, h, Math.max(8, h * 0.4), h * 0.9, 6] }
-                        : { height: 5 }
-                    }
-                    transition={
-                      isPlayingMusic
-                        ? {
-                            duration: 1.2 + (i % 4) * 0.25,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                          }
-                        : { duration: 0.25 }
-                    }
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
+            {/* Compact Translucent Live Equalizer Bar (Desktop) */}
+            {!isMobile && (
+              <div className="mb-3.5 flex items-center justify-between gap-3 rounded-2xl border border-white/35 bg-slate-950/24 px-4 py-3">
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-bold">{currentTrack.name}</div>
-                  <div className="mt-0.5 truncate text-xs text-slate-300">
-                    {currentTrack.desc}
+                  <div className="truncate text-[13.5px] font-extrabold text-white">
+                    {currentTrack.name}
                   </div>
                 </div>
-                {currentTrack.type === 'file' && (
-                  <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
-                    MP3
-                  </span>
-                )}
+                <div className="flex h-7 w-28 shrink-0 items-end justify-between gap-1">
+                  {BAR_HEIGHTS.map((h, i) => (
+                    <motion.span
+                      key={i}
+                      className="flex-1 rounded-full bg-gradient-to-t from-sky-400 to-white"
+                      animate={
+                        isPlayingMusic
+                          ? { height: [4, h, Math.max(6, h * 0.4), h * 0.85, 4] }
+                          : { height: Math.max(4, Math.round(h * 0.35)) }
+                      }
+                      transition={
+                        isPlayingMusic
+                          ? { duration: 1.1 + (i % 4) * 0.2, repeat: Infinity, ease: 'easeInOut' }
+                          : { duration: 0.25 }
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {musicTab === 'ambient' ? (
-              <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+              /* 2x2 Frosted Glass Soundscape Chips */
+              <div className="grid grid-cols-2 gap-2">
                 {FOCUS_TRACKS.map((track) => {
                   const selected = track.id === selectedTrackId;
+                  const meta = TRACK_META[track.id] || { short: track.name, icon: Music };
+                  const Icon = meta.icon;
                   return (
                     <button
                       key={track.id}
                       onClick={() => onSelectTrack(track.id)}
-                      className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:opacity-80 cursor-pointer"
+                      className={`flex items-center gap-2.5 rounded-2xl border text-left transition cursor-pointer ${
+                        isMobile ? 'px-3 py-2' : 'px-3.5 py-3'
+                      } ${
+                        selected
+                          ? 'border-white/85 bg-gradient-to-r from-[#2563eb]/75 to-[#38bdf8]/65 text-white shadow-md'
+                          : 'border-white/35 bg-white/12 text-white/90 hover:bg-white/22'
+                      }`}
                     >
-                      <div>
-                        <div
-                          className={`text-sm font-semibold ${
-                            selected
-                              ? 'text-[#27328a] dark:text-indigo-400'
-                              : 'text-slate-800 dark:text-slate-200'
-                          }`}
-                        >
-                          {track.name}
-                        </div>
-                        <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                          {track.mood}
-                        </div>
-                      </div>
                       <span
-                        className={`h-2.5 w-2.5 rounded-full transition ${
-                          selected ? 'bg-[#27328a] dark:bg-indigo-400' : 'bg-transparent'
+                        className={`grid shrink-0 place-items-center rounded-full ${
+                          isMobile ? 'h-7 w-7' : 'h-8 w-8'
+                        } ${
+                          selected ? 'bg-white/25 text-white' : 'bg-white/15 text-sky-100'
                         }`}
-                      />
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="truncate text-[12.5px] font-bold">
+                        {isMobile ? meta.short : track.name}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             ) : (
               /* My MP3 Upload & Playlist */
-              <div className="mt-4 space-y-3">
+              <div className="space-y-3">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -379,65 +430,35 @@ export default function StudioScreen({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-3 text-xs font-bold text-[#27328a] transition hover:border-[#27328a] hover:bg-indigo-50 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/60 bg-white/12 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/22 cursor-pointer"
                 >
                   <Upload className="h-4 w-4" />
-                  {isKh
-                    ? 'ជ្រើសរើសបទចម្រៀង MP3 ពីកុំព្យូទ័រ (ឧ. VannDa - Do You?)'
-                    : 'Upload MP3 / Audio from Computer (e.g., VannDa - Do You?)'}
+                  <span>{isKh ? 'បញ្ចូល MP3' : 'Upload MP3'}</span>
                 </button>
 
-                {customTracks.length === 0 ? (
-                  <p className="py-5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {isKh
-                      ? 'មិនទាន់មានបទចម្រៀងទេ។ ចុចខាងលើដើម្បីបញ្ចូល MP3 របស់អ្នក!'
-                      : 'No uploaded songs yet. Pick any MP3/M4A file from your laptop to play offline!'}
-                  </p>
-                ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {customTracks.length > 0 && (
+                  <div className="divide-y divide-white/15">
                     {customTracks.map((track) => {
                       const selected = track.id === selectedTrackId;
                       return (
-                        <div
-                          key={track.id}
-                          className="flex items-center justify-between gap-2 py-2.5"
-                        >
+                        <div key={track.id} className="flex items-center justify-between gap-2 py-2">
                           <button
                             onClick={() => onSelectTrack(track.id, true)}
                             className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                           >
-                            <span
-                              className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-                                selected
-                                  ? 'bg-[#27328a] text-white'
-                                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                              }`}
-                            >
+                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/20 text-white">
                               {selected && isPlayingMusic ? (
                                 <Pause className="h-3.5 w-3.5" />
                               ) : (
                                 <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />
                               )}
                             </span>
-                            <div className="min-w-0">
-                              <div
-                                className={`truncate text-sm font-bold ${
-                                  selected
-                                    ? 'text-[#27328a] dark:text-indigo-400'
-                                    : 'text-slate-900 dark:text-slate-100'
-                                }`}
-                              >
-                                {track.name}
-                              </div>
-                              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                {track.mood}
-                              </div>
-                            </div>
+                            <span className="truncate text-xs font-bold text-white">{track.name}</span>
                           </button>
                           <button
                             onClick={() => onDeleteCustomTrack(track.id)}
-                            aria-label="Remove uploaded song"
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-slate-800 cursor-pointer"
+                            aria-label="Remove song"
+                            className="rounded-full p-1.5 text-white/70 hover:bg-white/15 hover:text-rose-300 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -449,12 +470,12 @@ export default function StudioScreen({
               </div>
             )}
 
-            {/* Volume Control */}
-            <div className="mt-3 flex items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+            {/* Minimal Frosted Volume Slider */}
+            <div className={`flex items-center gap-3 border-t border-white/20 ${isMobile ? 'mt-3 pt-2.5' : 'mt-4 pt-3.5'}`}>
               {volume === 0 ? (
-                <VolumeX className="h-4 w-4 text-slate-400" />
+                <VolumeX className="h-4 w-4 text-white/60" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#27328a] dark:text-indigo-400" />
+                <Volume2 className="h-4 w-4 text-sky-200" />
               )}
               <input
                 type="range"
@@ -465,108 +486,74 @@ export default function StudioScreen({
                 aria-label="Music volume"
                 className="flex-1"
               />
-              <span className="w-8 text-right text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300">
+              <span className="w-8 text-right text-xs font-bold tabular-nums text-white/90">
                 {Math.round(volume * 100)}%
               </span>
             </div>
           </>
         ) : (
           /* ==================== TAB 3: YOUTUBE LINK PLAYER ==================== */
-          <div className="space-y-4">
-            <form onSubmit={handleYouTubeSubmit} className="space-y-2.5">
-              <div className="relative">
-                <Link2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={ytInput}
-                  onChange={(e) => {
-                    setYtInput(e.target.value);
-                    setYtError('');
-                  }}
-                  placeholder="Paste YouTube URL (e.g., VannDa - Do You?)"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-9 text-xs font-medium text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#27328a] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-              </div>
-
+          <div className="space-y-3">
+            <form onSubmit={handleYouTubeSubmit} className="space-y-2">
               <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={ytTitle}
-                  onChange={(e) => setYtTitle(e.target.value)}
-                  placeholder={isKh ? 'ឈ្មោះបទចម្រៀង (ស្រេចចិត្ត)' : 'Song label (e.g., VannDa - Do You?)'}
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#27328a] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
+                <div className="relative flex-1">
+                  <Link2 className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-white/65" />
+                  <input
+                    type="text"
+                    value={ytInput}
+                    onChange={(e) => {
+                      setYtInput(e.target.value);
+                      setYtError('');
+                    }}
+                    placeholder="YouTube URL..."
+                    className="w-full rounded-full border border-white/45 bg-white/15 py-2 pr-3 pl-8 text-xs font-semibold text-white outline-none placeholder:text-white/60 focus:border-white focus:bg-white/22"
+                  />
+                </div>
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-600 cursor-pointer"
                 >
-                  <Youtube className="h-4 w-4" />
-                  {isKh ? 'ចាក់' : 'Load'}
+                  <Youtube className="h-3.5 w-3.5" />
+                  <span>{isKh ? 'ចាក់' : 'Load'}</span>
                 </button>
               </div>
-              {ytError && <p className="text-xs font-semibold text-rose-600">{ytError}</p>}
+              {ytError && <p className="text-[11px] font-bold text-rose-200">{ytError}</p>}
             </form>
 
-            {/* Embedded YouTube Player */}
             {activeYouTubeId ? (
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md dark:border-slate-700">
+              <div className="overflow-hidden rounded-2xl border border-white/40 bg-black shadow-md">
                 <iframe
                   className="aspect-video w-full"
                   src={`https://www.youtube.com/embed/${activeYouTubeId}?autoplay=1&rel=0`}
-                  title="FocusNest YouTube Music Player"
+                  title="FocusNest YouTube"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-8 text-center dark:border-slate-700 dark:bg-slate-800/40">
-                <Youtube className="mx-auto h-7 w-7 text-red-500" />
-                <div className="mt-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  {isKh
-                    ? 'បិទភ្ជាប់តំណភ្ជាប់ YouTube ដើម្បីចាក់បទដែលអ្នកចូលចិត្ត'
-                    : 'Paste any official YouTube link to play here'}
-                </div>
-                <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  {isKh
-                    ? 'ឧទាហរណ៍៖ វីដេអូផ្លូវការរបស់ VannDa នៅលើ YouTube'
-                    : 'Example: copy a VannDa song link from YouTube and click Load'}
-                </p>
+              <div className="rounded-2xl border border-dashed border-white/40 bg-white/10 py-6 text-center">
+                <Youtube className="mx-auto h-6 w-6 text-red-400" />
+                <div className="mt-1.5 text-xs font-bold text-white/90">YouTube</div>
               </div>
             )}
 
-            {/* Saved YouTube Tracks List */}
             {youtubeTracks.length > 0 && (
-              <div className="divide-y divide-slate-100 border-t border-slate-100 pt-2 dark:divide-slate-800 dark:border-slate-800">
+              <div className="divide-y divide-white/15 border-t border-white/15 pt-2">
                 {youtubeTracks.map((yt) => {
                   const active = yt.id === activeYouTubeId;
                   return (
-                    <div
-                      key={yt.id}
-                      className="flex items-center justify-between gap-2 py-2"
-                    >
+                    <div key={yt.id} className="flex items-center justify-between gap-2 py-1.5">
                       <button
                         onClick={() => onSelectYouTubeTrack(yt.id)}
                         className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
                       >
-                        <Youtube
-                          className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-red-600' : 'text-slate-400'
-                          }`}
-                        />
-                        <span
-                          className={`truncate text-xs font-bold ${
-                            active
-                              ? 'text-[#27328a] dark:text-indigo-400'
-                              : 'text-slate-700 dark:text-slate-200'
-                          }`}
-                        >
-                          {yt.title}
-                        </span>
+                        <Youtube className={`h-4 w-4 shrink-0 ${active ? 'text-red-400' : 'text-white/65'}`} />
+                        <span className="truncate text-xs font-bold text-white">{yt.title}</span>
                       </button>
                       <button
                         onClick={() => onDeleteYouTubeTrack(yt.id)}
-                        aria-label="Remove YouTube track"
-                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        aria-label="Remove YouTube"
+                        className="rounded-full p-1 text-white/65 hover:text-rose-300 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

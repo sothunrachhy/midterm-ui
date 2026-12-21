@@ -31,30 +31,31 @@ import ShieldScreen from './components/ShieldScreen';
 import StudioScreen from './components/StudioScreen';
 import CompleteModal from './components/CompleteModal';
 import AddTaskModal from './components/AddTaskModal';
+import FocusNestLogo from './components/FocusNestLogo';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', en: 'Dashboard', kh: 'ផ្ទាំងគ្រប់គ្រង', short: 'Home', icon: LayoutDashboard },
-  { id: 'tasks', en: 'Study Plan', kh: 'ផែនការសិក្សា', short: 'Plan', icon: ListChecks },
-  { id: 'shield', en: 'Distraction Shield', kh: 'ការពារការរំខាន', short: 'Shield', icon: Shield },
-  { id: 'studio', en: 'Focus Studio', kh: 'បន្ទប់ផ្ដោតអារម្មណ៍', short: 'Focus', icon: Headphones },
+  { id: 'dashboard', en: 'Home', kh: 'ផ្ដើម', short: 'Home', icon: LayoutDashboard },
+  { id: 'tasks', en: 'Plan', kh: 'ផែនការ', short: 'Plan', icon: ListChecks },
+  { id: 'shield', en: 'Shield', kh: 'ការពារ', short: 'Shield', icon: Shield },
+  { id: 'studio', en: 'Focus', kh: 'ផ្ដោត', short: 'Focus', icon: Headphones },
 ];
 
 const VIEW_HEADERS = {
   dashboard: {
-    en: { title: 'Welcome back, Rachhy!', sub: 'Study smart, focus more, achieve more.' },
-    kh: { title: 'សូមស្វាគមន៍ត្រឡប់មកវិញ, Rachhy!', sub: 'សិក្សាដោយឆ្លាតវៃ ផ្ដោតអារម្មណ៍កាន់តែច្រើន សម្រេចបានកាន់តែច្រើន។' },
+    en: { title: 'Hi, Rachhy', sub: '' },
+    kh: { title: 'សួស្ដី Rachhy', sub: '' },
   },
   tasks: {
-    en: { title: 'What To Do Well', sub: 'List clear study tasks and define what doing them well looks like.' },
-    kh: { title: 'កិច្ចការត្រូវធ្វើឱ្យបានល្អ', sub: 'កត់ត្រាផែនការសិក្សា និងគោលដៅឱ្យបានច្បាស់លាស់' },
+    en: { title: 'Plan', sub: '' },
+    kh: { title: 'ផែនការ', sub: '' },
   },
   shield: {
-    en: { title: 'Avoid Distractions', sub: 'Clear distractions near you and silence apps while studying.' },
-    kh: { title: 'ជៀសវាងការរំខានជុំវិញខ្លួន', sub: 'រៀបចំតុសិក្សា និងបិទការជូនដំណឹងរំខាន' },
+    en: { title: 'Shield', sub: '' },
+    kh: { title: 'ការពារ', sub: '' },
   },
   studio: {
-    en: { title: 'Focus & Music Studio', sub: 'Play focus soundscapes and stay locked into your study timer.' },
-    kh: { title: 'ផ្ដោតអារម្មណ៍ និងតន្ត្រីសិក្សា', sub: 'ចាក់តន្ត្រីជំនួយ និងកំណត់ម៉ោងសិក្សា' },
+    en: { title: 'Focus', sub: '' },
+    kh: { title: 'ផ្ដោត', sub: '' },
   },
 };
 
@@ -114,6 +115,7 @@ function SidebarNavIcon({ id, active }) {
 export default function App() {
   const initialParams = useMemo(() => new URLSearchParams(window.location.search), []);
   const captureMode = initialParams.get('capture') === '1';
+  const embedMode = initialParams.get('embed') === '1';
 
   const [view, setView] = useState(() => {
     const v = new URLSearchParams(window.location.search).get('view');
@@ -121,10 +123,10 @@ export default function App() {
   });
   const [deviceMode, setDeviceMode] = useState(() => {
     const m = new URLSearchParams(window.location.search).get('mode');
-    return m === 'mobile' ? 'mobile' : 'desktop';
+    return m === 'mobile' || initialParams.get('embed') === '1' ? 'mobile' : 'desktop';
   });
-  const [darkMode, setDarkMode] = useState(false);
-  const [lang, setLang] = useState('en'); // 'en' | 'kh'
+  const [darkMode, setDarkMode] = useState(() => initialParams.get('dark') === '1');
+  const [lang, setLang] = useState(() => (initialParams.get('lang') === 'kh' ? 'kh' : 'en')); // 'en' | 'kh'
 
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [envChecklist, setEnvChecklist] = useState(INITIAL_ENV_CHECKLIST);
@@ -139,6 +141,8 @@ export default function App() {
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [volume, setVolume] = useState(0.55);
 
+  const [timerMode, setTimerMode] = useState('focus'); // 'focus' (25m) | 'short' (5m) | 'long' (15m)
+  const [pomodoroCount, setPomodoroCount] = useState(1);
   const [timerPresetMins, setTimerPresetMins] = useState(25);
   const [timerSecondsLeft, setTimerSecondsLeft] = useState(25 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -159,6 +163,30 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  useEffect(() => {
+    if (!embedMode) return;
+    const onMsg = (e) => {
+      const data = e.data;
+      if (!data || data.type !== 'fn-sim') return;
+      if (data.view && ['dashboard', 'tasks', 'shield', 'studio'].includes(data.view)) {
+        setView(data.view);
+      }
+      if (typeof data.lang === 'string' && ['en', 'kh'].includes(data.lang)) {
+        setLang(data.lang);
+      }
+      if (typeof data.darkMode === 'boolean') {
+        setDarkMode(data.darkMode);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [embedMode]);
+
+  useEffect(() => {
+    if (!embedMode || window.parent === window) return;
+    window.parent.postMessage({ type: 'fn-sim-state', view, lang, darkMode }, '*');
+  }, [embedMode, view, lang, darkMode]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -348,8 +376,9 @@ export default function App() {
     focusAudio.setVolume(v);
   };
 
-  const handleSelectPreset = (mins) => {
+  const handleSelectPreset = (mins, mode = 'focus') => {
     setTimerRunning(false);
+    setTimerMode(mode);
     setTimerPresetMins(mins);
     setTimerSecondsLeft(mins * 60);
   };
@@ -361,9 +390,19 @@ export default function App() {
 
   const handleCompleteSession = () => {
     setTimerRunning(false);
-    setTimerSecondsLeft(timerPresetMins * 60);
-    setFocusMinutesToday((m) => m + timerPresetMins);
     focusAudio.playSuccessChime();
+
+    if (timerMode !== 'focus') {
+      setTimerMode('focus');
+      setTimerPresetMins(25);
+      setTimerSecondsLeft(25 * 60);
+      showToast(isKh ? 'សម្រាករួចរាល់ — ផ្ដោត 25m' : 'Break done — Focus 25m');
+      return;
+    }
+
+    const nextCount = pomodoroCount + 1;
+    setPomodoroCount(nextCount);
+    setFocusMinutesToday((m) => m + timerPresetMins);
 
     if (pinnedTask && !pinnedTask.done) {
       setTasks((prev) =>
@@ -371,11 +410,18 @@ export default function App() {
       );
     }
 
+    const nextIsLong = nextCount % 4 === 0;
+    const nextMode = nextIsLong ? 'long' : 'short';
+    const nextMins = nextIsLong ? 15 : 5;
+    setTimerMode(nextMode);
+    setTimerPresetMins(nextMins);
+    setTimerSecondsLeft(nextMins * 60);
+
     setCompleteModalData({
       minutesEarned: timerPresetMins,
       blockedCount: shieldEnabled ? blockedCount : 0,
       trackName: currentTrack.name,
-      taskTitle: pinnedTask ? pinnedTask.title : 'Study Session',
+      taskTitle: pinnedTask ? pinnedTask.title : 'Pomodoro',
     });
   };
 
@@ -435,6 +481,8 @@ export default function App() {
             lang={lang}
             pinnedTask={pinnedTask}
             shieldEnabled={shieldEnabled}
+            timerMode={timerMode}
+            pomodoroCount={pomodoroCount}
             timerPresetMins={timerPresetMins}
             timerSecondsLeft={timerSecondsLeft}
             timerRunning={timerRunning}
@@ -468,17 +516,19 @@ export default function App() {
     <div className="fn-device-toggle" role="group" aria-label="View mode">
       <button
         onClick={() => setDeviceMode('desktop')}
+        title="Desktop"
+        aria-label="Desktop view"
         className={`fn-device-btn ${deviceMode === 'desktop' ? 'active' : ''}`}
       >
         <Monitor className="h-3.5 w-3.5" />
-        <span>Desktop</span>
       </button>
       <button
         onClick={() => setDeviceMode('mobile')}
+        title="Mobile"
+        aria-label="Mobile view"
         className={`fn-device-btn ${deviceMode === 'mobile' ? 'active' : ''}`}
       >
         <Smartphone className="h-3.5 w-3.5" />
-        <span>Mobile</span>
       </button>
     </div>
   );
@@ -486,24 +536,18 @@ export default function App() {
   const headerCopy = VIEW_HEADERS[view][lang];
 
   return (
-    <div className="min-h-screen text-[#141b4b] transition-colors duration-200 dark:text-slate-100">
+    <div className="min-h-screen text-[#0f2554] transition-colors duration-200 dark:text-slate-100">
       {deviceMode === 'desktop' ? (
-        /* ==================== FOCUSNEST DESKTOP SHELL ==================== */
+        /* ==================== FOCUSNEST LIQUID GLASS DESKTOP SHELL ==================== */
         <div className="fn-shell">
-          {/* Deep Royal-Indigo Khmer Medallion Sidebar (350px) */}
+          {/* Translucent Sky-Glass Left Sidebar */}
           <aside className="fn-sidebar">
-            {/* Angkor Wat Architectural Emblem + FocusNest Brand */}
-            <div className="fn-brand-block">
-              <div className="fn-brand-temple-wrap">
-                <img
-                  src="/assets/angkor-logo.png"
-                  alt="FocusNest Angkor Wat Emblem"
-                  className="fn-brand-temple-img"
-                />
-              </div>
+            {/* Custom FocusNest Owl-in-Nest Liquid Glass Logo + Wordmark */}
+            <div className="fn-brand-block gap-3">
+              <FocusNestLogo size={38} />
               <div className="fn-brand-name">
                 <span className="text-white">Focus</span>
-                <span className="text-[#7798ff]">Nest</span>
+                <span className="text-[#7dd3fc]">Nest</span>
               </div>
             </div>
 
@@ -519,7 +563,7 @@ export default function App() {
                   >
                     <SidebarNavIcon id={item.id} active={active} />
                     <span className="flex-1 truncate">{isKh ? item.kh : item.en}</span>
-                    {active && <ChevronRight className="h-4 w-4 shrink-0 opacity-85" />}
+                    {active && <ChevronRight className="h-4 w-4 shrink-0 opacity-90" />}
                     {!active && item.id === 'tasks' && activeTaskCount > 0 && (
                       <span className="fn-nav-badge tabular-nums">{activeTaskCount}</span>
                     )}
@@ -534,95 +578,85 @@ export default function App() {
               })}
             </nav>
 
-            {/* Raised Chibi Mascot + Edge-to-Edge Glowing Curved Hill */}
-            <div className="fn-mascot hidden lg:flex">
-              <div className="fn-mascot-art">
-                <img
-                  src="/assets/chibi-student.jpg"
-                  alt="Studying character"
-                  className="fn-mascot-img"
-                />
-              </div>
-              <div className="fn-mascot-hill">
-                <div className="fn-mascot-title">
-                  {isKh ? 'បន្តខិតខំទៀត!' : 'Keep Going!'}
-                </div>
-                <div className="fn-mascot-sub">
-                  {isKh ? 'អ្នកកំពុងធ្វើបានល្អណាស់ ' : "You're doing great "}
-                  <span className="text-[11px]">💙</span>
-                </div>
-              </div>
-            </div>
+            {/* Living 3D FocusNest Owl Companion + Fused Lo-Fi Liquid Glass Card */}
+            <div className="fn-owl-dock-card hidden lg:flex">
+              <div className="fn-owl-dock-bg" aria-hidden="true" />
+              <div className="fn-owl-dock-scrim" aria-hidden="true" />
 
-            {/* Elevated Translucent Lo-Fi Audio Card */}
-            <div className="fn-mini-player hidden lg:block">
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="min-w-0">
-                  <div className="truncate text-[13px] font-bold text-white">
-                    {currentTrack.name}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-[#96a9ee]">
-                    {isPlayingMusic
-                      ? isKh
-                        ? 'កំពុងចាក់...'
-                        : 'Playing...'
-                      : isKh
-                      ? 'បានផ្អាក'
-                      : 'Paused'}
-                  </div>
-                </div>
+              {/* Top Floating Glass Badges */}
+              <div className="relative z-10 flex items-center justify-between p-3">
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/55 bg-slate-900/25 px-2.5 py-1 text-[11px] font-extrabold text-[#fde68a] shadow-sm backdrop-blur-md">
+                  🔥 5d
+                </span>
                 <button
-                  onClick={handleToggleMusic}
-                  aria-label="Play or pause focus music"
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[#162169] shadow-md transition hover:scale-105 cursor-pointer"
+                  onClick={() => setView('studio')}
+                  title="Open Focus Studio"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/55 bg-slate-900/25 px-2.5 py-1 text-[11px] font-bold tabular-nums text-white shadow-sm backdrop-blur-md transition hover:bg-slate-900/40 cursor-pointer"
                 >
-                  {isPlayingMusic ? (
-                    <Pause className="h-3.5 w-3.5 fill-current" />
-                  ) : (
-                    <Play className="h-3.5 w-3.5 translate-x-[0.5px] fill-current" />
-                  )}
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isPlayingMusic ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-sky-300'
+                    }`}
+                  />
+                  {focusMinutesToday}m
                 </button>
               </div>
-              <div
-                className={`fn-mini-waveform ${isPlayingMusic ? 'playing' : ''}`}
-                aria-hidden="true"
-              >
-                {Array.from({ length: 24 }).map((_, i) => (
-                  <span key={i} />
-                ))}
+
+              {/* Fused Frosted Glass Audio Strip */}
+              <div className="fn-owl-audio-strip">
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="min-w-0 truncate text-[13px] font-extrabold text-white drop-shadow-xs">
+                    {currentTrack.name}
+                  </div>
+                  <button
+                    onClick={handleToggleMusic}
+                    aria-label="Play or pause focus music"
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/85 bg-white/95 text-[#1d4ed8] shadow-md transition hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    {isPlayingMusic ? (
+                      <Pause className="h-3.5 w-3.5 fill-current" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5 translate-x-[0.5px] fill-current" />
+                    )}
+                  </button>
+                </div>
+                <div
+                  className={`fn-mini-waveform ${isPlayingMusic ? 'playing' : ''}`}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 24 }).map((_, i) => (
+                    <span key={i} />
+                  ))}
+                </div>
               </div>
             </div>
           </aside>
 
-          {/* Right Column: Angkor Wat Pastel Sky Canvas */}
+          {/* Right Column: Dreamy Sky & Sunset Clouds Liquid Glass Canvas */}
           <main className="fn-main-canvas">
             <div className="fn-hero-backdrop" aria-hidden="true" />
             <div className="fn-bottom-wave" aria-hidden="true" />
 
-            {/* Floating Glassy Header Bar */}
-            <header className="relative z-10 flex flex-wrap items-start justify-between gap-4 pt-3 pb-2">
-              <div className="pt-1.5">
-                <h1 className="flex items-center gap-2 text-[30px] font-extrabold tracking-[-0.025em] text-[#131b4d] drop-shadow-[0_2px_14px_rgba(255,255,255,0.72)] dark:text-white dark:drop-shadow-none">
-                  <span>{headerCopy.title}</span>
-                  {view === 'dashboard' && (
-                    <span className="fn-wave-emoji text-[26px]" aria-hidden="true">
-                      👋
-                    </span>
-                  )}
-                </h1>
-                <p className="mt-1 text-[14px] font-medium text-[#323e78] drop-shadow-[0_1px_10px_rgba(255,255,255,0.7)] dark:text-indigo-200 dark:drop-shadow-none">
-                  {headerCopy.sub}
-                </p>
-              </div>
+            {/* Floating Liquid Glass Header Bar */}
+            <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-2 pb-1">
+              <h1 className="flex items-center gap-2 text-[28px] font-extrabold tracking-[-0.025em] text-white drop-shadow-[0_2px_14px_rgba(12,35,84,0.42)]">
+                <span>{headerCopy.title}</span>
+                {view === 'dashboard' && (
+                  <span className="fn-wave-emoji text-[24px]" aria-hidden="true">
+                    👋
+                  </span>
+                )}
+              </h1>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {view === 'tasks' && (
                   <button
                     onClick={() => setIsAddPlanOpen(true)}
-                    className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2445b9] to-[#3458da] px-4 text-xs font-bold text-white shadow-md transition hover:brightness-110 cursor-pointer"
+                    aria-label="Add Plan"
+                    title="Add Plan"
+                    className="grid h-[36px] w-[36px] place-items-center rounded-full border border-white/75 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] text-white shadow-lg shadow-blue-700/25 transition hover:brightness-110 cursor-pointer"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    {isKh ? 'បន្ថែមផែនការ' : 'Add Plan'}
+                    <Plus className="h-4 w-4 stroke-[2.5]" />
                   </button>
                 )}
 
@@ -668,7 +702,7 @@ export default function App() {
                   )}
                 </button>
 
-                {/* User Avatar */}
+                {/* Frosted Liquid Glass Monogram Avatar */}
                 <button
                   onClick={() =>
                     showToast(
@@ -677,7 +711,7 @@ export default function App() {
                         : 'Signed in as Rachhy • 5-day study streak'
                     )
                   }
-                  className="grid h-[34px] w-[34px] place-items-center rounded-full border-2 border-white/90 bg-gradient-to-br from-[#1a2464] to-[#0e1544] text-[13px] font-bold text-white shadow-md cursor-pointer"
+                  className="grid h-[36px] w-[36px] place-items-center rounded-full border-[1.5px] border-white/85 bg-gradient-to-br from-[#1d4ed8]/90 to-[#0ea5e9]/90 text-[13px] font-extrabold text-white shadow-lg shadow-blue-950/25 backdrop-blur-md transition hover:scale-105 cursor-pointer"
                   title="Rachhy"
                 >
                   R
@@ -690,7 +724,7 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={view}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={captureMode ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16 }}
@@ -703,15 +737,19 @@ export default function App() {
           </main>
         </div>
       ) : (
-        /* ==================== MOBILE APP PREVIEW ==================== */
+        /* ==================== LIQUID GLASS MOBILE APP PREVIEW ==================== */
         <div
-          className={`flex min-h-screen flex-col items-center justify-start ${
-            captureMode
-              ? 'bg-white p-4'
-              : 'bg-gradient-to-br from-[#0a1044] via-[#152068] to-[#1e2c82] px-4 py-6'
-          }`}
+          className={
+            embedMode
+              ? 'h-screen w-screen overflow-hidden'
+              : `flex min-h-screen flex-col items-center justify-start ${
+                  captureMode
+                    ? 'bg-white p-4'
+                    : 'bg-gradient-to-br from-[#0e326d] via-[#1c62b8] to-[#eab8b0] px-4 py-6'
+                }`
+          }
         >
-          {!captureMode && (
+          {!captureMode && !embedMode && (
             <div className="mb-5 flex items-center gap-2.5">
               <DeviceSwitcher />
               <button
@@ -735,121 +773,95 @@ export default function App() {
             </div>
           )}
 
-          {/* Phone Frame */}
+          {/* Phone Frame — Living 3D FocusNest Owl Sanctuary */}
           <motion.div
-            initial={captureMode ? false : { opacity: 0, scale: 0.97 }}
+            initial={captureMode || embedMode ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative flex h-[790px] w-full max-w-[398px] flex-col overflow-hidden rounded-[46px] border-[8px] border-[#0c134a] bg-[#dbe3ff] shadow-2xl shadow-slate-950/50 dark:border-slate-800 dark:bg-slate-950"
+            className={
+              embedMode
+                ? 'lg-sky-frame relative flex h-full w-full flex-col overflow-hidden'
+                : 'lg-sky-frame relative flex h-[790px] w-full max-w-[398px] flex-col overflow-hidden rounded-[46px] border-[8px] border-[#0c134a] shadow-2xl shadow-slate-950/50 dark:border-slate-800'
+            }
           >
-            {/* Airy Frosted Glass iOS Status Bar + Mobile Header */}
-            <div className="relative z-20 shrink-0 border-b border-indigo-200/60 bg-white/85 text-[#131b4d] backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/85 dark:text-white">
-              {/* Status Bar */}
-              <div className="flex items-center justify-between px-6 pt-3 pb-1.5">
-                <span className="text-[12px] font-bold tracking-tight">9:41</span>
-                <div className="h-[22px] w-[96px] rounded-full bg-slate-950 ring-1 ring-black/10 dark:bg-black dark:ring-white/10" />
-                <div className="flex items-center gap-1.5 opacity-90">
-                  <Wifi className="h-3.5 w-3.5" />
-                  <BatteryCharging className="h-4 w-4" />
-                </div>
-              </div>
+            {/* Gently Floating Living 3D Owl & Cloud-Nest Backdrop */}
+            <div className="lg-living-bg" aria-hidden="true" />
+            {/* Subtle top atmospheric scrim for crisp white text */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 z-0 h-32 bg-gradient-to-b from-[#0b397a]/36 via-[#145ba8]/10 to-transparent"
+              aria-hidden="true"
+            />
 
-              {/* Clean iOS Navigation Row */}
-              <div className="flex items-center justify-between gap-2.5 px-4 pt-1.5 pb-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {view === 'dashboard' && (
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#121a59] to-[#2940b5] p-1.5 shadow-sm shadow-indigo-900/25">
-                      <img
-                        src="/assets/angkor-logo.png"
-                        alt="FocusNest"
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-[#131b4d] dark:text-white">
-                      {view === 'dashboard' ? (
-                        <>
-                          Focus<span className="text-[#2b49c9] dark:text-[#8cb0ff]">Nest</span>
-                        </>
-                      ) : (
-                        headerCopy.title
-                      )}
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {view === 'dashboard'
-                        ? isKh
-                          ? 'សួស្ដី Rachhy • រួចរាល់សិក្សា'
-                          : 'Hi Rachhy • Ready to focus'
-                        : view === 'tasks'
-                        ? isKh
-                          ? `កិច្ចការសកម្ម ${activeTaskCount}`
-                          : `${activeTaskCount} active tasks`
-                        : view === 'shield'
-                        ? shieldEnabled
-                          ? isKh
-                            ? `បិទកម្មវិធី ${blockedCount}`
-                            : `${blockedCount} apps shielded`
-                          : isKh
-                          ? 'ការពារបានបិទ'
-                          : 'Shield paused'
-                        : isPlayingMusic
-                        ? currentTrack.name
-                        : isKh
-                        ? 'ម៉ោងផ្ដោតអារម្មណ៍ និងតន្ត្រី'
-                        : 'Timer & soundscapes'}
-                    </div>
+            {/* Transparent Over-Sanctuary iOS Status Bar + Original FocusNest Header */}
+            <div className="relative z-20 shrink-0 text-white">
+              {/* iOS Status Bar (hidden in embedMode since simulator provides per-device status bar) */}
+              {embedMode ? (
+                <div className="h-[46px] shrink-0" aria-hidden="true" />
+              ) : (
+                <div className="flex items-center justify-between px-6 pt-3 pb-1.5">
+                  <span className="text-[12.5px] font-bold tracking-tight drop-shadow-xs">9:41</span>
+                  <div className="h-[22px] w-[96px] rounded-full bg-black/92 ring-1 ring-white/15" />
+                  <div className="flex items-center gap-1.5 drop-shadow-xs">
+                    <Wifi className="h-3.5 w-3.5" />
+                    <BatteryCharging className="h-4 w-4" />
                   </div>
                 </div>
+              )}
 
-                {/* Right Action Cluster */}
-                <div className="flex shrink-0 items-center gap-1.5">
+              {/* Ultra-Minimal Liquid Glass Mobile Header + FocusNest Logo */}
+              <div className="flex items-center justify-between gap-2.5 px-4 pt-2 pb-2">
+                <button
+                  onClick={() => setView('dashboard')}
+                  className="flex min-w-0 items-center gap-2.5 cursor-pointer"
+                >
+                  <FocusNestLogo size={34} />
+                  <span className="truncate text-[19px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_8px_rgba(10,28,64,0.38)]">
+                    {view === 'dashboard' ? (
+                      <>
+                        Focus<span className="text-[#bae6fd]">Nest</span>
+                      </>
+                    ) : (
+                      headerCopy.title
+                    )}
+                  </span>
+                </button>
+
+                {/* Icon-Only Liquid Glass Controls */}
+                <div className="flex shrink-0 items-center gap-2">
                   {view === 'tasks' ? (
                     <button
                       onClick={() => setIsAddPlanOpen(true)}
-                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#2445b9] to-[#3458da] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-indigo-900/20 transition hover:brightness-110 active:scale-95 cursor-pointer"
+                      aria-label="Add Plan"
+                      className="grid h-9 w-9 place-items-center rounded-full border border-white/70 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] text-white shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer"
                     >
-                      <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                      {isKh ? 'បន្ថែម' : 'Add Plan'}
+                      <Plus className="h-4.5 w-4.5 stroke-[2.6]" />
                     </button>
                   ) : (
                     <>
                       <button
                         onClick={handleToggleMusic}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
+                        aria-label="Toggle Sound"
+                        className={`grid h-9 w-9 place-items-center rounded-full border shadow-sm backdrop-blur-md transition active:scale-95 cursor-pointer ${
                           isPlayingMusic
-                            ? 'border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
-                            : 'border-indigo-200/80 bg-indigo-50/90 text-[#1e2d7d] hover:bg-indigo-100/80 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                            ? 'border-emerald-300/80 bg-emerald-500/85 text-white'
+                            : 'border-white/55 bg-white/22 text-white hover:bg-white/32'
                         }`}
                       >
                         {isPlayingMusic ? (
-                          <Pause className="h-3 w-3 fill-current" />
+                          <Pause className="h-4 w-4 fill-current" />
                         ) : (
-                          <Play className="h-3 w-3 translate-x-[0.5px] fill-current" />
+                          <Headphones className="h-4 w-4" />
                         )}
-                        <span>
-                          {isPlayingMusic
-                            ? isKh
-                              ? 'កំពុងចាក់'
-                              : 'Playing'
-                            : isKh
-                            ? 'តន្ត្រី'
-                            : 'Sound'}
-                        </span>
                       </button>
 
                       <button
                         onClick={() =>
-                          showToast(
-                            isKh
-                              ? 'អ្នកមានការរំលឹកសិក្សា ១'
-                              : `Next focus: ${pinnedTask ? pinnedTask.title : 'Study session'}`
-                          )
+                          showToast(pinnedTask ? pinnedTask.title : 'Focus')
                         }
                         aria-label="Notifications"
-                        className="relative grid h-8 w-8 place-items-center rounded-full border border-indigo-200/80 bg-white text-[#1e2d7d] shadow-2xs transition hover:bg-indigo-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                        className="relative grid h-9 w-9 place-items-center rounded-full border border-white/55 bg-white/22 text-white shadow-sm backdrop-blur-md transition hover:bg-white/32 active:scale-95 cursor-pointer"
                       >
-                        <Bell className="h-3.5 w-3.5" />
-                        <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-rose-500 ring-1 ring-white dark:ring-slate-800" />
+                        <Bell className="h-4 w-4" />
+                        <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-400 ring-1 ring-white" />
                       </button>
                     </>
                   )}
@@ -857,8 +869,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Scrollable Mobile Content */}
-            <div className="mobile-viewport flex-1 overflow-y-auto bg-gradient-to-b from-[#d8e1ff] via-[#e9eeff] to-[#dce4ff] px-4 py-4 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+            {/* Mobile Content Viewport */}
+            <div className="mobile-viewport relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 pt-1 pb-3 sm:px-5">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`mobile-${view}`}
@@ -866,33 +878,46 @@ export default function App() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16 }}
+                  className="mx-auto flex min-h-full w-full max-w-[640px] flex-1 flex-col"
                 >
                   {renderActiveScreen(true)}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Bottom Tab Bar */}
-            <nav className="grid shrink-0 grid-cols-4 border-t border-indigo-200/70 bg-white/95 px-2 pt-2 pb-5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = view === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setView(item.id)}
-                    className={`flex flex-col items-center gap-1 py-1 text-[10px] font-bold transition cursor-pointer ${
-                      active
-                        ? 'text-[#2848be] dark:text-indigo-400'
-                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-                    }`}
-                  >
-                    <Icon className="h-5 w-5" />
-                    <span>{item.short}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            {/* Floating Liquid Glass 4-Orb Bottom Dock */}
+            <div className={`relative z-20 shrink-0 px-3.5 pt-1 ${embedMode ? 'pb-5' : 'pb-2.5'}`}>
+              <nav
+                aria-label="Mobile Navigation"
+                className="lg-dock mx-auto grid w-full max-w-[400px] grid-cols-4 place-items-center gap-2 px-3 py-2 sm:py-2.5"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const active = view === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setView(item.id)}
+                      aria-label={item.short}
+                      title={item.short}
+                      className={`lg-dock-orb relative grid h-[52px] w-[52px] min-[390px]:h-[58px] min-[390px]:w-[58px] place-items-center text-white cursor-pointer ${
+                        active ? 'active scale-[1.04]' : ''
+                      }`}
+                    >
+                      <Icon className="h-[22px] w-[22px] min-[390px]:h-[24px] min-[390px]:w-[24px] drop-shadow-[0_1px_5px_rgba(14,42,88,0.3)]" strokeWidth={1.85} />
+                      {item.id === 'shield' && shieldEnabled && (
+                        <span className="pointer-events-none absolute top-1 right-1.5 text-[7px] font-extrabold tracking-wider uppercase text-white/95 drop-shadow-xs">
+                          ON
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+              {!embedMode && (
+                <div className="mx-auto mt-2 h-1 w-28 rounded-full bg-[#0f2c5c]/30 dark:bg-white/60" />
+              )}
+            </div>
 
             {/* Mobile Bottom Sheet for Add Plan */}
             <AddTaskModal
