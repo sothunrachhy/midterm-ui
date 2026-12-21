@@ -156,6 +156,8 @@ export default function App() {
     () => initialParams.get('themes') === '1'
   );
   const [activeThemeId, setActiveThemeId] = useState(() => {
+    const qTheme = initialParams.get('theme');
+    if (qTheme && FOCUSNEST_THEMES.some((t) => t.id === qTheme)) return qTheme;
     try {
       return localStorage.getItem('fn_theme_id') || 'sunset-owl';
     } catch {
@@ -605,7 +607,18 @@ export default function App() {
     <div className="min-h-screen text-[#0f2554] transition-colors duration-200 dark:text-slate-100">
       {deviceMode === 'desktop' ? (
         /* ==================== FOCUSNEST LIQUID GLASS DESKTOP SHELL ==================== */
-        <div className="fn-shell">
+        <div
+          className="fn-shell"
+          style={{
+            backgroundImage: darkMode
+              ? `linear-gradient(180deg, rgba(8, 17, 46, 0.84) 0%, rgba(16, 26, 68, 0.88) 55%, rgba(24, 20, 56, 0.92) 100%), url('${activeDesktopBgUrl}')`
+              : `url('${activeDesktopBgUrl}')`,
+            backgroundSize: 'cover',
+            backgroundPosition: activeThemeId === 'sunset-owl' || activeThemeId === 'golden-sky' ? 'center center' : 'center 42%',
+            backgroundRepeat: 'no-repeat',
+            backgroundAttachment: 'fixed',
+          }}
+        >
           {/* Translucent Sky-Glass Left Sidebar */}
           <aside className="fn-sidebar">
             {/* Custom FocusNest Owl-in-Nest Liquid Glass Logo + Wordmark (Click to Personalize) */}
@@ -709,17 +722,7 @@ export default function App() {
 
           {/* Right Column: Dreamy Sky & Sunset Clouds Liquid Glass Canvas */}
           <main className="fn-main-canvas">
-            <div
-              className="fn-hero-backdrop"
-              style={
-                activeThemeId !== 'sunset-owl'
-                  ? {
-                      backgroundImage: `linear-gradient(180deg, rgba(16, 42, 86, 0.24) 0%, rgba(16, 42, 86, 0.08) 45%, rgba(16, 42, 86, 0.22) 100%), url('${activeDesktopBgUrl}')`,
-                    }
-                  : undefined
-              }
-              aria-hidden="true"
-            />
+            <div className="fn-hero-backdrop" aria-hidden="true" />
             <div className="fn-bottom-wave" aria-hidden="true" />
 
             {/* Floating Liquid Glass Header Bar */}
