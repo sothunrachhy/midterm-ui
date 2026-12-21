@@ -614,7 +614,7 @@ export default function App() {
               ? `linear-gradient(180deg, rgba(8, 17, 46, 0.84) 0%, rgba(16, 26, 68, 0.88) 55%, rgba(24, 20, 56, 0.92) 100%), url('${activeDesktopBgUrl}')`
               : `url('${activeDesktopBgUrl}')`,
             backgroundSize: 'cover',
-            backgroundPosition: activeThemeId === 'sunset-owl' || activeThemeId === 'golden-sky' ? 'center center' : 'center 42%',
+            backgroundPosition: 'center center',
             backgroundRepeat: 'no-repeat',
             backgroundAttachment: 'fixed',
           }}
