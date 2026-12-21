@@ -32,6 +32,7 @@ import StudioScreen from './components/StudioScreen';
 import CompleteModal from './components/CompleteModal';
 import AddTaskModal from './components/AddTaskModal';
 import FocusNestLogo from './components/FocusNestLogo';
+import ThemeDrawer, { FOCUSNEST_THEMES } from './components/ThemeDrawer';
 
 const NAV_ITEMS = [
   { id: 'dashboard', en: 'Home', kh: 'ផ្ដើម', short: 'Home', icon: LayoutDashboard },
@@ -149,6 +150,18 @@ export default function App() {
 
   const [completeModalData, setCompleteModalData] = useState(null);
   const [isAddPlanOpen, setIsAddPlanOpen] = useState(false);
+  const [isThemeDrawerOpen, setIsThemeDrawerOpen] = useState(
+    () => initialParams.get('themes') === '1'
+  );
+  const [activeThemeId, setActiveThemeId] = useState(() => {
+    try {
+      return localStorage.getItem('fn_theme_id') || 'sunset-owl';
+    } catch {
+      return 'sunset-owl';
+    }
+  });
+  const [downloadedThemeIds, setDownloadedThemeIds] = useState(['sunset-owl']);
+  const [customThemeUrl, setCustomThemeUrl] = useState(null);
   const [toast, setToast] = useState('');
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -247,6 +260,36 @@ export default function App() {
     const taskScore = tasks.some((t) => !t.done) ? 20 : 10;
     return Math.round(envScore + shieldScore + taskScore);
   }, [envChecklist, shieldEnabled, tasks]);
+
+  const activeTheme = useMemo(
+    () => FOCUSNEST_THEMES.find((t) => t.id === activeThemeId) || FOCUSNEST_THEMES[0],
+    [activeThemeId]
+  );
+
+  const activeMobileBgUrl =
+    activeThemeId === 'custom' && customThemeUrl ? customThemeUrl : activeTheme.mobileBg;
+  const activeDesktopBgUrl =
+    activeThemeId === 'custom' && customThemeUrl ? customThemeUrl : activeTheme.desktopBg;
+
+  const handleSelectTheme = (theme) => {
+    if (!downloadedThemeIds.includes(theme.id)) {
+      setDownloadedThemeIds((prev) => [...prev, theme.id]);
+    }
+    setActiveThemeId(theme.id);
+    try {
+      localStorage.setItem('fn_theme_id', theme.id);
+    } catch {}
+    showToast(isKh ? `ផ្ទៃ៖ ${theme.name}` : `Theme: ${theme.name}`);
+  };
+
+  const handleUploadCustomTheme = (url) => {
+    if (customThemeUrl) {
+      URL.revokeObjectURL(customThemeUrl);
+    }
+    setCustomThemeUrl(url);
+    setActiveThemeId('custom');
+    showToast(isKh ? 'បានដាក់រូបភាពផ្ទាល់ខ្លួន' : 'Custom wallpaper applied');
+  };
 
   const handleAddTask = (newTask) => {
     setTasks((prev) => [
@@ -563,14 +606,19 @@ export default function App() {
         <div className="fn-shell">
           {/* Translucent Sky-Glass Left Sidebar */}
           <aside className="fn-sidebar">
-            {/* Custom FocusNest Owl-in-Nest Liquid Glass Logo + Wordmark */}
-            <div className="fn-brand-block gap-3">
+            {/* Custom FocusNest Owl-in-Nest Liquid Glass Logo + Wordmark (Click to Personalize) */}
+            <button
+              type="button"
+              onClick={() => setIsThemeDrawerOpen(true)}
+              title="Personalize FocusNest theme"
+              className="fn-brand-block gap-3 text-left transition hover:opacity-95 active:scale-[0.98] cursor-pointer"
+            >
               <FocusNestLogo size={38} />
               <div className="fn-brand-name">
                 <span className="text-white">Focus</span>
                 <span className="text-[#7dd3fc]">Nest</span>
               </div>
-            </div>
+            </button>
 
             {/* Navigation */}
             <nav className="fn-nav" aria-label="Primary Navigation">
@@ -601,7 +649,11 @@ export default function App() {
 
             {/* Living 3D FocusNest Owl Companion + Fused Lo-Fi Liquid Glass Card */}
             <div className="fn-owl-dock-card hidden lg:flex">
-              <div className="fn-owl-dock-bg" aria-hidden="true" />
+              <div
+                className="fn-owl-dock-bg"
+                style={{ backgroundImage: `url('${activeMobileBgUrl}')` }}
+                aria-hidden="true"
+              />
               <div className="fn-owl-dock-scrim" aria-hidden="true" />
 
               {/* Top Floating Glass Badges */}
@@ -655,7 +707,17 @@ export default function App() {
 
           {/* Right Column: Dreamy Sky & Sunset Clouds Liquid Glass Canvas */}
           <main className="fn-main-canvas">
-            <div className="fn-hero-backdrop" aria-hidden="true" />
+            <div
+              className="fn-hero-backdrop"
+              style={
+                activeThemeId !== 'sunset-owl'
+                  ? {
+                      backgroundImage: `linear-gradient(180deg, rgba(16, 42, 86, 0.24) 0%, rgba(16, 42, 86, 0.08) 45%, rgba(16, 42, 86, 0.22) 100%), url('${activeDesktopBgUrl}')`,
+                    }
+                  : undefined
+              }
+              aria-hidden="true"
+            />
             <div className="fn-bottom-wave" aria-hidden="true" />
 
             {/* Floating Liquid Glass Header Bar */}
@@ -805,7 +867,11 @@ export default function App() {
             }
           >
             {/* Gently Floating Living 3D Owl & Cloud-Nest Backdrop */}
-            <div className="lg-living-bg" aria-hidden="true" />
+            <div
+              className="lg-living-bg"
+              style={{ backgroundImage: `url('${activeMobileBgUrl}')` }}
+              aria-hidden="true"
+            />
             {/* Subtle top atmospheric scrim for crisp white text */}
             <div
               className="pointer-events-none absolute inset-x-0 top-0 z-0 h-32 bg-gradient-to-b from-[#0b397a]/36 via-[#145ba8]/10 to-transparent"
@@ -835,8 +901,10 @@ export default function App() {
                 }`}
               >
                 <button
-                  onClick={() => setView('dashboard')}
-                  className="flex min-w-0 items-center gap-2 cursor-pointer"
+                  type="button"
+                  onClick={() => setIsThemeDrawerOpen(true)}
+                  title="Personalize FocusNest theme"
+                  className="flex min-w-0 items-center gap-2 transition hover:opacity-95 active:scale-95 cursor-pointer"
                 >
                   <FocusNestLogo size={isPhoneLandscape ? 28 : 34} />
                   <span
@@ -1017,18 +1085,46 @@ export default function App() {
               onClose={() => setIsAddPlanOpen(false)}
               onAddTask={handleAddTask}
             />
+
+            {/* Mobile Left Slide-Over Wallpaper Personalizer Drawer */}
+            <ThemeDrawer
+              open={isThemeDrawerOpen}
+              isMobile={true}
+              isPhoneLandscape={isPhoneLandscape}
+              embedMode={embedMode}
+              lang={lang}
+              activeThemeId={activeThemeId}
+              customThemeUrl={customThemeUrl}
+              downloadedIds={downloadedThemeIds}
+              onSelectTheme={handleSelectTheme}
+              onUploadCustomTheme={handleUploadCustomTheme}
+              onClose={() => setIsThemeDrawerOpen(false)}
+            />
           </motion.div>
         </div>
       )}
 
       {/* Desktop Modal for Add Plan */}
       {deviceMode === 'desktop' && (
-        <AddTaskModal
-          open={isAddPlanOpen}
-          isMobile={false}
-          onClose={() => setIsAddPlanOpen(false)}
-          onAddTask={handleAddTask}
-        />
+        <>
+          <AddTaskModal
+            open={isAddPlanOpen}
+            isMobile={false}
+            onClose={() => setIsAddPlanOpen(false)}
+            onAddTask={handleAddTask}
+          />
+          <ThemeDrawer
+            open={isThemeDrawerOpen}
+            isMobile={false}
+            lang={lang}
+            activeThemeId={activeThemeId}
+            customThemeUrl={customThemeUrl}
+            downloadedIds={downloadedThemeIds}
+            onSelectTheme={handleSelectTheme}
+            onUploadCustomTheme={handleUploadCustomTheme}
+            onClose={() => setIsThemeDrawerOpen(false)}
+          />
+        </>
       )}
 
       {/* Session Complete Modal */}
