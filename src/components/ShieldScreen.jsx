@@ -135,11 +135,11 @@ export default function ShieldScreen({
     'rounded-[26px] border-[1.5px] border-white/60 bg-gradient-to-br from-[#102e62]/46 via-[#1a407a]/38 to-[#253668]/46 text-white shadow-[0_16px_38px_rgba(10,28,72,0.24),inset_0_1.5px_1.5px_rgba(255,255,255,0.62)] backdrop-blur-2xl';
 
   return (
-    <div className={isMobile ? 'space-y-3 pt-0.5 pb-1' : 'space-y-4 pt-1'}>
+    <div className={isMobile ? 'space-y-2.5 pt-0.5 pb-1' : 'space-y-4 pt-1'}>
       {/* Floating Master Shield Capsule */}
       <div
         className={`flex items-center justify-between gap-3 ${glassCard} ${
-          isMobile ? 'px-4 py-3' : 'px-5 py-4'
+          isMobile ? 'px-4 py-2.5' : 'px-5 py-4'
         }`}
       >
         <div className="flex items-center gap-3">
@@ -273,7 +273,7 @@ export default function ShieldScreen({
               <div
                 key={app.id}
                 className={`flex items-center justify-between gap-3 first:pt-0.5 ${
-                  isMobile ? 'py-2' : 'py-2.5'
+                  isMobile ? 'py-1.5' : 'py-2.5'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2.5">

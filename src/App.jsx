@@ -275,6 +275,38 @@ export default function App() {
   const activeDesktopBgUrl =
     activeThemeId === 'custom' && customThemeUrl ? customThemeUrl : activeTheme.desktopBg;
 
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'fn_theme_id' && e.newValue) {
+        setActiveThemeId(e.newValue);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    let bc = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('focusnest-theme');
+      bc.onmessage = (e) => {
+        const msg = e.data;
+        if (!msg || msg.type !== 'theme-change') return;
+        if (msg.customUrl) {
+          setCustomThemeUrl(msg.customUrl);
+        }
+        if (msg.themeId) {
+          setActiveThemeId(msg.themeId);
+          setDownloadedThemeIds((prev) =>
+            prev.includes(msg.themeId) ? prev : [...prev, msg.themeId]
+          );
+        }
+      };
+    }
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      if (bc) bc.close();
+    };
+  }, []);
+
   const handleSelectTheme = (theme) => {
     if (!downloadedThemeIds.includes(theme.id)) {
       setDownloadedThemeIds((prev) => [...prev, theme.id]);
@@ -283,15 +315,22 @@ export default function App() {
     try {
       localStorage.setItem('fn_theme_id', theme.id);
     } catch {}
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('focusnest-theme');
+      bc.postMessage({ type: 'theme-change', themeId: theme.id });
+      bc.close();
+    }
     showToast(isKh ? `ផ្ទៃ៖ ${theme.name}` : `Theme: ${theme.name}`);
   };
 
   const handleUploadCustomTheme = (url) => {
-    if (customThemeUrl) {
-      URL.revokeObjectURL(customThemeUrl);
-    }
     setCustomThemeUrl(url);
     setActiveThemeId('custom');
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('focusnest-theme');
+      bc.postMessage({ type: 'theme-change', themeId: 'custom', customUrl: url });
+      bc.close();
+    }
     showToast(isKh ? 'បានដាក់រូបភាពផ្ទាល់ខ្លួន' : 'Custom wallpaper applied');
   };
 
