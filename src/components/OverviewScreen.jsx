@@ -100,144 +100,6 @@ function DistractionItemIcon({ index }) {
   );
 }
 
-function Orb3DIcon({ id, isPlayingMusic, className = 'h-8 w-8' }) {
-  const gId = `fnOrbWhite3D_${id}`;
-  const shadowStyle = {
-    filter:
-      'drop-shadow(0 5px 7px rgba(10, 28, 76, 0.46)) drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.9))',
-  };
-
-  const defs = (
-    <defs>
-      <linearGradient id={gId} x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="58%" stopColor="#F8FBFF" />
-        <stop offset="100%" stopColor="#D7E7FA" />
-      </linearGradient>
-    </defs>
-  );
-
-  if (id === 'focus') {
-    return (
-      <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-        {defs}
-        <path
-          d="M11.2 7.4C9.7 6.5 8 7.5 8 9.2V22.8C8 24.5 9.7 25.5 11.2 24.6L23.4 17.8C24.9 17 24.9 15 23.4 14.2L11.2 7.4Z"
-          fill={`url(#${gId})`}
-          stroke="#FFFFFF"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M10.4 9.6L19.8 14.8"
-          stroke="#FFFFFF"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-      </svg>
-    );
-  }
-
-  if (id === 'plan') {
-    return (
-      <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-        {defs}
-        <rect x="13" y="8" width="13" height="3.8" rx="1.9" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.7" />
-        <rect x="13" y="14.2" width="13" height="3.8" rx="1.9" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.7" />
-        <rect x="13" y="20.4" width="10.5" height="3.8" rx="1.9" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.7" />
-        <path
-          d="M5.6 10.2L7.5 12.1L10.8 8.3"
-          stroke="#FFFFFF"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M5.6 16.4L7.5 18.3L10.8 14.5"
-          stroke="#FFFFFF"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="8" cy="22.3" r="2.1" fill={`url(#${gId})`} />
-      </svg>
-    );
-  }
-
-  if (id === 'add') {
-    return (
-      <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-        {defs}
-        <rect x="13.7" y="6" width="4.6" height="20" rx="2.3" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.8" />
-        <rect x="6" y="13.7" width="20" height="4.6" rx="2.3" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.8" />
-      </svg>
-    );
-  }
-
-  if (id === 'shield') {
-    return (
-      <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-        {defs}
-        <path
-          d="M16 4.4L6.8 8.1V15.5C6.8 21.3 10.7 26.2 16 27.9C21.3 26.2 25.2 21.3 25.2 15.5V8.1L16 4.4Z"
-          fill={`url(#${gId})`}
-          stroke="#FFFFFF"
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M11.8 16.2L14.7 19.1L20.5 13.1"
-          stroke="#2563EB"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  if (id === 'music') {
-    if (isPlayingMusic) {
-      return (
-        <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-          {defs}
-          <rect x="8.5" y="7" width="5.5" height="18" rx="2.75" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.9" />
-          <rect x="18" y="7" width="5.5" height="18" rx="2.75" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.9" />
-        </svg>
-      );
-    }
-    return (
-      <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-        {defs}
-        <path
-          d="M7.5 18.2V16C7.5 11.3 11.3 7.5 16 7.5C20.7 7.5 24.5 11.3 24.5 16V18.2"
-          stroke="#FFFFFF"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
-        <rect x="5.2" y="16.2" width="5.6" height="9.2" rx="2.8" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.9" />
-        <rect x="21.2" y="16.2" width="5.6" height="9.2" rx="2.8" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="0.9" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 32 32" fill="none" className={className} style={shadowStyle}>
-      {defs}
-      <circle cx="16" cy="16" r="10.8" fill={`url(#${gId})`} stroke="#FFFFFF" strokeWidth="1.2" />
-      <path
-        d="M16 10.4V16.2L20 18.6"
-        stroke="#1D4ED8"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="16" cy="16.2" r="1.4" fill="#1D4ED8" />
-    </svg>
-  );
-}
-
 export default function OverviewScreen({
   isMobile,
   lang,
@@ -408,31 +270,30 @@ export default function OverviewScreen({
               </div>
             </button>
 
-            {/* 6 Sculpted 3D White Orbital Liquid Glass Orbs */}
-            {orbitalItems.map((item) => (
-              <div key={item.id} className="absolute" style={item.coords}>
-                <button
-                  onClick={item.action}
-                  aria-label={item.title}
-                  title={item.title}
-                  className={`lg-orb ${item.style} relative grid h-[62px] w-[62px] min-[390px]:h-[72px] min-[390px]:w-[72px] md:h-[88px] md:w-[88px] place-items-center text-white cursor-pointer`}
-                >
-                  <Orb3DIcon
-                    id={item.id}
-                    isPlayingMusic={isPlayingMusic}
-                    className="relative z-10 h-7 w-7 min-[390px]:h-8 min-[390px]:w-8 md:h-10 md:w-10"
-                  />
-                  {item.badge > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 z-20 grid h-5 min-w-5 place-items-center rounded-full border-[1.5px] border-white bg-gradient-to-br from-[#38bdf8] to-[#2563eb] px-1 text-[10px] font-extrabold text-white shadow-md">
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.dot && (
-                    <span className="absolute top-1.5 right-1.5 z-20 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white shadow-[0_0_8px_#34d399]" />
-                  )}
-                </button>
-              </div>
-            ))}
+            {/* 6 Icon-Only Orbital Liquid Glass Orbs */}
+            {orbitalItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.id} className="absolute" style={item.coords}>
+                  <button
+                    onClick={item.action}
+                    aria-label={item.title}
+                    title={item.title}
+                    className={`lg-orb ${item.style} relative grid h-[60px] w-[60px] min-[390px]:h-[70px] min-[390px]:w-[70px] md:h-[86px] md:w-[86px] place-items-center text-white cursor-pointer`}
+                  >
+                    <Icon className="h-6 w-6 min-[390px]:h-7 min-[390px]:w-7 md:h-8 md:w-8 drop-shadow-[0_2px_6px_rgba(12,32,76,0.35)]" strokeWidth={1.9} />
+                    {item.badge > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border border-white/80 bg-[#0ea5e9] px-1 text-[10px] font-extrabold text-white shadow-sm">
+                        {item.badge}
+                      </span>
+                    )}
+                    {item.dot && (
+                      <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white/85 shadow-[0_0_8px_#34d399]" />
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
           {/* Bottom Control Row: Floating Glass 3-Dot Pill + Concentric Halo Blue Focus Orb */}
