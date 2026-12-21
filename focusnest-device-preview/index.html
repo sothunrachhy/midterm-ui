@@ -738,6 +738,9 @@
 
           <div class="section-label" style="margin-top: 14px;">Tablets</div>
           <div id="tabletGrid" class="device-grid"></div>
+
+          <div class="section-label" style="margin-top: 14px;">Laptops & Desktop</div>
+          <div id="desktopGrid" class="device-grid"></div>
         </div>
 
         <!-- APP TAB -->
@@ -867,23 +870,42 @@
       const PHONES = [
         { id: 'iphone16plus', name: 'iPhone 16 Plus', w: 430, h: 932, radius: 50, top: 'island', home: true, icon: 'iphone' },
         { id: 'iphone16promax', name: 'iPhone 16 Pro Max', w: 440, h: 956, radius: 52, top: 'island', home: true, icon: 'iphone' },
+        { id: 'iphone16pro', name: 'iPhone 16 Pro', w: 402, h: 874, radius: 48, top: 'island', home: true, icon: 'iphone' },
         { id: 'iphone16', name: 'iPhone 16', w: 393, h: 852, radius: 48, top: 'island', home: true, icon: 'iphone' },
+        { id: 'iphone15pro', name: 'iPhone 15 Pro', w: 393, h: 852, radius: 46, top: 'island', home: true, icon: 'iphone' },
         { id: 'iphone13mini', name: 'iPhone 13 mini', w: 375, h: 812, radius: 44, top: 'notch', home: true, icon: 'notch' },
         { id: 'iphonese', name: 'iPhone SE', w: 375, h: 667, radius: 22, top: 'none', home: false, icon: 'se' },
+        { id: 'pixel9proxl', name: 'Pixel 9 Pro XL', w: 448, h: 998, radius: 42, top: 'punch', home: true, icon: 'punch' },
         { id: 'pixel9', name: 'Pixel 9', w: 412, h: 923, radius: 40, top: 'punch', home: true, icon: 'punch' },
+        { id: 'galaxys24ultra', name: 'Galaxy S24 Ultra', w: 412, h: 915, radius: 24, top: 'punch', home: true, icon: 'galaxy' },
         { id: 'galaxys24', name: 'Galaxy S24', w: 360, h: 780, radius: 36, top: 'punch', home: true, icon: 'galaxy' },
+        { id: 'zfold6cover', name: 'Galaxy Z Fold 6', w: 344, h: 882, radius: 30, top: 'punch', home: true, icon: 'galaxy' },
+        { id: 'oneplus13', name: 'OnePlus 13', w: 412, h: 915, radius: 38, top: 'punch', home: true, icon: 'punch' },
+        { id: 'xiaomi15', name: 'Xiaomi 15', w: 393, h: 873, radius: 38, top: 'punch', home: true, icon: 'punch' },
         { id: 'galaxya05', name: 'Galaxy A05 (small)', w: 360, h: 640, radius: 28, top: 'punch', home: true, icon: 'galaxy' },
       ];
 
       const TABLETS = [
+        { id: 'zfold6open', name: 'Z Fold 6 (Open)', w: 690, h: 829, radius: 26, top: 'none', home: true, icon: 'tab' },
         { id: 'ipadmini', name: 'iPad mini', w: 744, h: 1133, radius: 30, top: 'none', home: true, icon: 'ipad' },
+        { id: 'ipad10', name: 'iPad 10th Gen', w: 810, h: 1080, radius: 28, top: 'none', home: true, icon: 'ipad' },
         { id: 'ipadair11', name: 'iPad Air 11"', w: 820, h: 1180, radius: 30, top: 'none', home: true, icon: 'ipad' },
+        { id: 'ipadpro11', name: 'iPad Pro 11"', w: 834, h: 1194, radius: 30, top: 'none', home: true, icon: 'ipad' },
         { id: 'ipadpro13', name: 'iPad Pro 13"', w: 1032, h: 1376, radius: 32, top: 'none', home: true, icon: 'ipad' },
         { id: 'galaxytabs9', name: 'Galaxy Tab S9', w: 800, h: 1280, radius: 24, top: 'none', home: true, icon: 'tab' },
+        { id: 'galaxytabs9u', name: 'Tab S9 Ultra', w: 924, h: 1480, radius: 26, top: 'none', home: true, icon: 'tab' },
         { id: 'pixeltablet', name: 'Pixel Tablet', w: 800, h: 1280, radius: 26, top: 'punch', home: true, icon: 'tab' },
+        { id: 'surfacepro', name: 'Surface Pro', w: 912, h: 1368, radius: 24, top: 'none', home: true, icon: 'tab' },
       ];
 
-      const ALL_DEVICES = [...PHONES, ...TABLETS];
+      const DESKTOPS = [
+        { id: 'macbookair13', name: 'MacBook Air 13"', w: 1280, h: 800, radius: 18, top: 'desktop', home: false, icon: 'laptop', isDesktop: true },
+        { id: 'macbookpro14', name: 'MacBook Pro 14"', w: 1512, h: 982, radius: 20, top: 'desktop', home: false, icon: 'laptop', isDesktop: true },
+        { id: 'desktop1440', name: 'Desktop HD', w: 1440, h: 900, radius: 16, top: 'desktop', home: false, icon: 'monitor', isDesktop: true },
+        { id: 'desktop1080', name: 'Desktop 1080p', w: 1920, h: 1080, radius: 16, top: 'desktop', home: false, icon: 'monitor', isDesktop: true },
+      ];
+
+      const ALL_DEVICES = [...PHONES, ...TABLETS, ...DESKTOPS];
       const SCREENS = [
         { id: 'dashboard', label: 'Home' },
         { id: 'tasks', label: 'Plan' },
@@ -917,6 +939,8 @@
         paneApp: document.getElementById('paneApp'),
         phoneGrid: document.getElementById('phoneGrid'),
         tabletGrid: document.getElementById('tabletGrid'),
+        desktopGrid: document.getElementById('desktopGrid'),
+        osStatusBar: document.getElementById('osStatusBar'),
         stage: document.getElementById('stage'),
         singleStage: document.getElementById('singleStage'),
         galleryStage: document.getElementById('galleryStage'),
@@ -934,6 +958,18 @@
       };
 
       function deviceSvg(kind) {
+        if (kind === 'laptop') {
+          return `<svg width="32" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.45">
+            <rect x="4" y="4" width="26" height="17" rx="2.2"/>
+            <path d="M1.5 23.5h31" stroke-linecap="round" stroke-width="1.8"/>
+          </svg>`;
+        }
+        if (kind === 'monitor') {
+          return `<svg width="32" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.45">
+            <rect x="3" y="3" width="28" height="18" rx="2.4"/>
+            <path d="M13 24.5h8M17 21v3.5" stroke-linecap="round"/>
+          </svg>`;
+        }
         if (kind === 'ipad' || kind === 'tab') {
           return `<svg width="26" height="34" viewBox="0 0 26 34" fill="none" stroke="currentColor" stroke-width="1.45">
             <rect x="2" y="2" width="22" height="30" rx="3.2"/>
@@ -983,26 +1019,36 @@
         };
         build(PHONES, el.phoneGrid);
         build(TABLETS, el.tabletGrid);
+        build(DESKTOPS, el.desktopGrid);
       }
 
-      function getIframeUrl(screenOverride) {
+      let lastFrameMode = 'mobile';
+
+      function getIframeUrl(screenOverride, forceDesktop) {
         const raw = (state.baseUrl || './app/').trim();
         const view = screenOverride || state.screen;
+        const dev = ALL_DEVICES.find((d) => d.id === state.deviceId) || PHONES[0];
+        const useDesktop = typeof forceDesktop === 'boolean' ? forceDesktop : Boolean(dev.isDesktop);
         const sep = raw.includes('?') ? '&' : '?';
         const base = raw.endsWith('/') || raw.includes('.html') || raw.includes('?') ? raw : `${raw}/`;
+        if (useDesktop) {
+          return `${base}${sep}mode=desktop&view=${view}&lang=${state.lang}`;
+        }
         return `${base}${sep}embed=1&mode=mobile&view=${view}&lang=${state.lang}`;
       }
 
       function updateStage() {
         const dev = ALL_DEVICES.find((d) => d.id === state.deviceId) || PHONES[0];
-        const w = state.orientation === 'portrait' ? dev.w : dev.h;
-        const h = state.orientation === 'portrait' ? dev.h : dev.w;
+        const isDesk = Boolean(dev.isDesktop);
+        const w = isDesk ? dev.w : state.orientation === 'portrait' ? dev.w : dev.h;
+        const h = isDesk ? dev.h : state.orientation === 'portrait' ? dev.h : dev.w;
 
         el.deviceShell.style.width = `${w}px`;
         el.deviceShell.style.height = `${h}px`;
         el.deviceShell.style.borderRadius = `${dev.radius}px`;
         el.deviceShell.classList.toggle('bezel-mode', state.bezel);
 
+        el.osStatusBar.style.display = isDesk ? 'none' : 'flex';
         if (dev.top === 'island') {
           el.osCameraSlot.innerHTML = '<div class="os-island"></div>';
         } else if (dev.top === 'notch') {
@@ -1013,7 +1059,13 @@
           el.osCameraSlot.innerHTML = '';
         }
 
-        el.osHomeBar.style.display = dev.home ? 'block' : 'none';
+        el.osHomeBar.style.display = !isDesk && dev.home ? 'block' : 'none';
+
+        const nextMode = isDesk ? 'desktop' : 'mobile';
+        if (nextMode !== lastFrameMode) {
+          lastFrameMode = nextMode;
+          el.appFrame.src = getIframeUrl(state.screen, isDesk);
+        }
 
         const padLeft = state.collapsed ? 48 : 316;
         const availW = Math.max(260, window.innerWidth - padLeft);
@@ -1054,7 +1106,7 @@
                     <svg width="21" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.8" y="1.2" width="19.4" height="9.6" rx="2.6" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="3" width="15.8" height="6" rx="1.4" fill="currentColor"/></svg>
                   </div>
                 </div>
-                <iframe class="device-iframe" src="${getIframeUrl(s.id)}" title="${s.label}"></iframe>
+                <iframe class="device-iframe" src="${getIframeUrl(s.id, false)}" title="${s.label}"></iframe>
                 <div class="os-home-bar"></div>
               </div>
             </div>
