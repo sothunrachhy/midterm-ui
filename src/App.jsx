@@ -150,6 +150,19 @@ export default function App() {
   const [completeModalData, setCompleteModalData] = useState(null);
   const [isAddPlanOpen, setIsAddPlanOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1440,
+    h: typeof window !== 'undefined' ? window.innerHeight : 900,
+  }));
+
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isLandscape = embedMode && viewport.w > viewport.h;
+  const isPhoneLandscape = isLandscape && viewport.h <= 560;
 
   const isKh = lang === 'kh';
   const showToast = (msg) => setToast(msg);
@@ -431,6 +444,8 @@ export default function App() {
         return (
           <OverviewScreen
             isMobile={isMobileLayout}
+            isLandscape={isLandscape}
+            isPhoneLandscape={isPhoneLandscape}
             lang={lang}
             readinessPct={readinessPct}
             tasks={tasks}
@@ -452,6 +467,8 @@ export default function App() {
         return (
           <TasksScreen
             isMobile={isMobileLayout}
+            isLandscape={isLandscape}
+            isPhoneLandscape={isPhoneLandscape}
             lang={lang}
             tasks={tasks}
             onOpenAdd={() => setIsAddPlanOpen(true)}
@@ -464,6 +481,8 @@ export default function App() {
         return (
           <ShieldScreen
             isMobile={isMobileLayout}
+            isLandscape={isLandscape}
+            isPhoneLandscape={isPhoneLandscape}
             lang={lang}
             shieldEnabled={shieldEnabled}
             onToggleShield={handleToggleShield}
@@ -478,6 +497,8 @@ export default function App() {
         return (
           <StudioScreen
             isMobile={isMobileLayout}
+            isLandscape={isLandscape}
+            isPhoneLandscape={isPhoneLandscape}
             lang={lang}
             pinnedTask={pinnedTask}
             shieldEnabled={shieldEnabled}
@@ -795,7 +816,7 @@ export default function App() {
             <div className="relative z-20 shrink-0 text-white">
               {/* iOS Status Bar (hidden in embedMode since simulator provides per-device status bar) */}
               {embedMode ? (
-                <div className="h-[46px] shrink-0" aria-hidden="true" />
+                <div className={isPhoneLandscape ? 'h-[24px] shrink-0' : 'h-[46px] shrink-0'} aria-hidden="true" />
               ) : (
                 <div className="flex items-center justify-between px-6 pt-3 pb-1.5">
                   <span className="text-[12.5px] font-bold tracking-tight drop-shadow-xs">9:41</span>
@@ -808,13 +829,21 @@ export default function App() {
               )}
 
               {/* Ultra-Minimal Liquid Glass Mobile Header + FocusNest Logo */}
-              <div className="flex items-center justify-between gap-2.5 px-4 pt-2 pb-2">
+              <div
+                className={`flex items-center justify-between gap-2.5 ${
+                  isPhoneLandscape ? 'pr-4 pl-11 pt-0.5 pb-1' : 'px-4 pt-2 pb-2'
+                }`}
+              >
                 <button
                   onClick={() => setView('dashboard')}
-                  className="flex min-w-0 items-center gap-2.5 cursor-pointer"
+                  className="flex min-w-0 items-center gap-2 cursor-pointer"
                 >
-                  <FocusNestLogo size={34} />
-                  <span className="truncate text-[19px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_8px_rgba(10,28,64,0.38)]">
+                  <FocusNestLogo size={isPhoneLandscape ? 28 : 34} />
+                  <span
+                    className={`truncate font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_8px_rgba(10,28,64,0.38)] ${
+                      isPhoneLandscape ? 'text-[16px]' : 'text-[19px]'
+                    }`}
+                  >
                     {view === 'dashboard' ? (
                       <>
                         Focus<span className="text-[#bae6fd]">Nest</span>
@@ -831,25 +860,29 @@ export default function App() {
                     <button
                       onClick={() => setIsAddPlanOpen(true)}
                       aria-label="Add Plan"
-                      className="grid h-9 w-9 place-items-center rounded-full border border-white/70 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] text-white shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer"
+                      className={`grid place-items-center rounded-full border border-white/70 bg-gradient-to-r from-[#2563eb] to-[#38bdf8] text-white shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer ${
+                        isPhoneLandscape ? 'h-8 w-8' : 'h-9 w-9'
+                      }`}
                     >
-                      <Plus className="h-4.5 w-4.5 stroke-[2.6]" />
+                      <Plus className="h-4 w-4 stroke-[2.6]" />
                     </button>
                   ) : (
                     <>
                       <button
                         onClick={handleToggleMusic}
                         aria-label="Toggle Sound"
-                        className={`grid h-9 w-9 place-items-center rounded-full border shadow-sm backdrop-blur-md transition active:scale-95 cursor-pointer ${
+                        className={`grid place-items-center rounded-full border shadow-sm backdrop-blur-md transition active:scale-95 cursor-pointer ${
+                          isPhoneLandscape ? 'h-8 w-8' : 'h-9 w-9'
+                        } ${
                           isPlayingMusic
                             ? 'border-emerald-300/80 bg-emerald-500/85 text-white'
                             : 'border-white/55 bg-white/22 text-white hover:bg-white/32'
                         }`}
                       >
                         {isPlayingMusic ? (
-                          <Pause className="h-4 w-4 fill-current" />
+                          <Pause className="h-3.5 w-3.5 fill-current" />
                         ) : (
-                          <Headphones className="h-4 w-4" />
+                          <Headphones className="h-3.5 w-3.5" />
                         )}
                       </button>
 
@@ -858,10 +891,12 @@ export default function App() {
                           showToast(pinnedTask ? pinnedTask.title : 'Focus')
                         }
                         aria-label="Notifications"
-                        className="relative grid h-9 w-9 place-items-center rounded-full border border-white/55 bg-white/22 text-white shadow-sm backdrop-blur-md transition hover:bg-white/32 active:scale-95 cursor-pointer"
+                        className={`relative grid place-items-center rounded-full border border-white/55 bg-white/22 text-white shadow-sm backdrop-blur-md transition hover:bg-white/32 active:scale-95 cursor-pointer ${
+                          isPhoneLandscape ? 'h-8 w-8' : 'h-9 w-9'
+                        }`}
                       >
-                        <Bell className="h-4 w-4" />
-                        <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-400 ring-1 ring-white" />
+                        <Bell className="h-3.5 w-3.5" />
+                        <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-rose-400 ring-1 ring-white" />
                       </button>
                     </>
                   )}
@@ -869,55 +904,111 @@ export default function App() {
               </div>
             </div>
 
-            {/* Mobile Content Viewport */}
-            <div className="mobile-viewport relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 pt-1 pb-3 sm:px-5">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`mobile-${view}`}
-                  initial={captureMode ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                  className="mx-auto flex min-h-full w-full max-w-[640px] flex-1 flex-col"
-                >
-                  {renderActiveScreen(true)}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+            {/* Adaptive Body: Vertical Side Dock in Phone Landscape, Bottom Dock in Portrait / Tablet */}
+            {isPhoneLandscape ? (
+              <div className="relative z-10 flex min-h-0 flex-1 items-stretch overflow-hidden pr-3 pb-3 pl-10">
+                {/* Sleek Vertical Floating Liquid Glass Rail */}
+                <div className="flex shrink-0 items-center pr-3">
+                  <nav
+                    aria-label="Mobile Navigation"
+                    className="lg-dock flex flex-col items-center gap-2 rounded-[28px] px-2 py-2.5"
+                  >
+                    {NAV_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = view === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setView(item.id)}
+                          aria-label={item.short}
+                          title={item.short}
+                          className={`lg-dock-orb relative grid h-[44px] w-[44px] place-items-center text-white cursor-pointer ${
+                            active ? 'active scale-[1.04]' : ''
+                          }`}
+                        >
+                          <Icon className="h-[19px] w-[19px] drop-shadow-[0_1px_5px_rgba(14,42,88,0.3)]" strokeWidth={1.9} />
+                          {item.id === 'shield' && shieldEnabled && (
+                            <span className="pointer-events-none absolute top-0.5 right-1 text-[6.5px] font-extrabold uppercase text-white/95">
+                              ON
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
 
-            {/* Floating Liquid Glass 4-Orb Bottom Dock */}
-            <div className={`relative z-20 shrink-0 px-3.5 pt-1 ${embedMode ? 'pb-5' : 'pb-2.5'}`}>
-              <nav
-                aria-label="Mobile Navigation"
-                className="lg-dock mx-auto grid w-full max-w-[400px] grid-cols-4 place-items-center gap-2 px-3 py-2 sm:py-2.5"
-              >
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = view === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setView(item.id)}
-                      aria-label={item.short}
-                      title={item.short}
-                      className={`lg-dock-orb relative grid h-[52px] w-[52px] min-[390px]:h-[58px] min-[390px]:w-[58px] place-items-center text-white cursor-pointer ${
-                        active ? 'active scale-[1.04]' : ''
+                {/* Landscape Main Stage */}
+                <div className="mobile-viewport flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`mobile-land-${view}`}
+                      initial={captureMode ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="mx-auto flex min-h-full w-full max-w-[780px] flex-1 flex-col"
+                    >
+                      {renderActiveScreen(true)}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Mobile Content Viewport */}
+                <div className="mobile-viewport relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 pt-1 pb-3 sm:px-5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`mobile-${view}`}
+                      initial={captureMode ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16 }}
+                      className={`mx-auto flex min-h-full w-full flex-1 flex-col ${
+                        isLandscape ? 'max-w-[920px]' : 'max-w-[640px]'
                       }`}
                     >
-                      <Icon className="h-[22px] w-[22px] min-[390px]:h-[24px] min-[390px]:w-[24px] drop-shadow-[0_1px_5px_rgba(14,42,88,0.3)]" strokeWidth={1.85} />
-                      {item.id === 'shield' && shieldEnabled && (
-                        <span className="pointer-events-none absolute top-1 right-1.5 text-[7px] font-extrabold tracking-wider uppercase text-white/95 drop-shadow-xs">
-                          ON
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-              {!embedMode && (
-                <div className="mx-auto mt-2 h-1 w-28 rounded-full bg-[#0f2c5c]/30 dark:bg-white/60" />
-              )}
-            </div>
+                      {renderActiveScreen(true)}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Floating Liquid Glass 4-Orb Bottom Dock */}
+                <div className={`relative z-20 shrink-0 px-3.5 pt-1 ${embedMode ? 'pb-5' : 'pb-2.5'}`}>
+                  <nav
+                    aria-label="Mobile Navigation"
+                    className="lg-dock mx-auto grid w-full max-w-[400px] grid-cols-4 place-items-center gap-2 px-3 py-2 sm:py-2.5"
+                  >
+                    {NAV_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = view === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setView(item.id)}
+                          aria-label={item.short}
+                          title={item.short}
+                          className={`lg-dock-orb relative grid h-[52px] w-[52px] min-[390px]:h-[58px] min-[390px]:w-[58px] place-items-center text-white cursor-pointer ${
+                            active ? 'active scale-[1.04]' : ''
+                          }`}
+                        >
+                          <Icon className="h-[22px] w-[22px] min-[390px]:h-[24px] min-[390px]:w-[24px] drop-shadow-[0_1px_5px_rgba(14,42,88,0.3)]" strokeWidth={1.85} />
+                          {item.id === 'shield' && shieldEnabled && (
+                            <span className="pointer-events-none absolute top-1 right-1.5 text-[7px] font-extrabold tracking-wider uppercase text-white/95 drop-shadow-xs">
+                              ON
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                  {!embedMode && (
+                    <div className="mx-auto mt-2 h-1 w-28 rounded-full bg-[#0f2c5c]/30 dark:bg-white/60" />
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Mobile Bottom Sheet for Add Plan */}
             <AddTaskModal

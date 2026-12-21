@@ -102,6 +102,8 @@ function DistractionItemIcon({ index }) {
 
 export default function OverviewScreen({
   isMobile,
+  isLandscape = false,
+  isPhoneLandscape = false,
   lang,
   readinessPct,
   tasks,
@@ -231,6 +233,101 @@ export default function OverviewScreen({
     ];
 
     if (mobilePage === 0) {
+      if (isPhoneLandscape) {
+        return (
+          <div className="relative flex flex-1 min-h-full items-center justify-center gap-6 px-2">
+            {/* Compact Landscape Hexagonal Liquid Glass Constellation */}
+            <div className="relative h-[256px] w-[264px] shrink-0">
+              <button
+                onClick={() => setMobilePage(1)}
+                aria-label="Readiness overview"
+                title="Tap for stats"
+                className="lg-center-ring absolute top-1/2 left-1/2 grid h-[92px] w-[92px] -translate-x-1/2 -translate-y-1/2 place-items-center transition hover:scale-[1.04] active:scale-95 cursor-pointer"
+              >
+                <div className="relative grid h-[70px] w-[70px] place-items-center rounded-full bg-slate-900/22 shadow-inner ring-1.5 ring-white/75 backdrop-blur-[2px]">
+                  <svg viewBox="0 0 86 86" className="h-full w-full -rotate-90">
+                    <circle cx="43" cy="43" r="35" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="5" />
+                    <circle
+                      cx="43"
+                      cy="43"
+                      r="35"
+                      fill="none"
+                      stroke="url(#mobCenterOrbRingLand)"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 35}
+                      strokeDashoffset={2 * Math.PI * 35 * (1 - readinessPct / 100)}
+                    />
+                    <defs>
+                      <linearGradient id="mobCenterOrbRingLand" x1="0" y1="0" x2="86" y2="86" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#7dd3fc" />
+                        <stop offset="55%" stopColor="#ffffff" />
+                        <stop offset="100%" stopColor="#fde68a" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <span className="absolute text-[16px] font-extrabold leading-none tabular-nums text-white drop-shadow-[0_2px_8px_rgba(12,28,64,0.7)]">
+                    {readinessPct}%
+                  </span>
+                </div>
+              </button>
+
+              {orbitalItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.id} className="absolute" style={item.coords}>
+                    <button
+                      onClick={item.action}
+                      aria-label={item.title}
+                      title={item.title}
+                      className={`lg-orb ${item.style} relative grid h-[52px] w-[52px] place-items-center text-white cursor-pointer`}
+                    >
+                      <Icon className="h-5 w-5 drop-shadow-[0_2px_6px_rgba(12,32,76,0.35)]" strokeWidth={1.95} />
+                      {item.badge > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full border border-white/80 bg-[#0ea5e9] px-1 text-[9px] font-extrabold text-white shadow-sm">
+                          {item.badge}
+                        </span>
+                      )}
+                      {item.dot && (
+                        <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-white/85 shadow-[0_0_8px_#34d399]" />
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right Quick Controls: Page Dots + Play Halo FAB */}
+            <div className="flex flex-col items-center gap-3.5">
+              <div className="inline-flex flex-col items-center gap-2 rounded-full border-[1.25px] border-white/85 bg-[#7aa4d4]/28 px-2 py-3 shadow-[0_6px_18px_rgba(14,42,88,0.14),inset_0_1px_1px_rgba(255,255,255,0.75)] backdrop-blur-xl">
+                {[0, 1, 2].map((idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => (idx === 2 ? onNavigate('studio') : setMobilePage(idx))}
+                    aria-label={idx === 0 ? 'Hub' : idx === 1 ? 'Stats' : 'Focus'}
+                    className={`h-2 w-2 rounded-full transition-all cursor-pointer ${
+                      (idx === 0 && mobilePage === 0) || (idx === 1 && mobilePage === 1)
+                        ? 'scale-110 bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]'
+                        : 'bg-white/55 hover:bg-white/85'
+                    }`}
+                  />
+                ))}
+              </div>
+              <div className="lg-fab-halo">
+                <button
+                  onClick={() => onNavigate('studio')}
+                  aria-label="Start Focus"
+                  title="Start Focus"
+                  className="lg-fab-blue grid h-10 w-10 place-items-center text-white transition hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <Play className="h-4.5 w-4.5 translate-x-[1px] fill-current drop-shadow-xs" />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="relative flex flex-1 min-h-full flex-col justify-between pt-0 pb-2">
           {/* Pure Icon-Only Radial Liquid Glass Constellation — Fluid Across Phones & Tablets */}
@@ -330,7 +427,7 @@ export default function OverviewScreen({
 
     /* Page 2: Unified Smoked-Twilight Liquid Glass Stats & 7D Chart */
     return (
-      <div className="my-auto w-full space-y-3 pt-1 pb-2">
+      <div className="my-auto w-full space-y-2.5 pt-1 pb-2">
         <div className="flex items-center justify-between">
           <button
             onClick={() => setMobilePage(0)}
@@ -344,63 +441,71 @@ export default function OverviewScreen({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          {mobileKpis.map((kpi) => {
-            const Icon = kpi.icon;
-            return (
-              <button
-                key={kpi.label}
-                onClick={kpi.action}
-                className="lg-mobile-panel flex items-center justify-between p-4 text-left transition hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
-              >
-                <div>
-                  <div className="text-[24px] font-extrabold leading-none tabular-nums text-white drop-shadow-xs">
-                    {kpi.value}
+        <div className={`grid gap-3 ${isLandscape ? 'grid-cols-2 items-stretch' : 'grid-cols-1'}`}>
+          <div className="grid grid-cols-2 gap-2.5">
+            {mobileKpis.map((kpi) => {
+              const Icon = kpi.icon;
+              return (
+                <button
+                  key={kpi.label}
+                  onClick={kpi.action}
+                  className={`lg-mobile-panel flex items-center justify-between text-left transition hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer ${
+                    isPhoneLandscape ? 'p-3' : 'p-4'
+                  }`}
+                >
+                  <div>
+                    <div
+                      className={`font-extrabold leading-none tabular-nums text-white drop-shadow-xs ${
+                        isPhoneLandscape ? 'text-[20px]' : 'text-[24px]'
+                      }`}
+                    >
+                      {kpi.value}
+                    </div>
+                    <div className="mt-1.5 text-[11px] font-bold text-white/75">
+                      {kpi.label}
+                    </div>
                   </div>
-                  <div className="mt-1.5 text-[11px] font-bold text-white/75">
-                    {kpi.label}
+                  <div className={`grid h-9 w-9 place-items-center rounded-full border ${kpi.bg}`}>
+                    <Icon className="h-4 w-4" />
                   </div>
-                </div>
-                <div className={`grid h-10 w-10 place-items-center rounded-full border ${kpi.bg}`}>
-                  <Icon className="h-4.5 w-4.5" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="lg-mobile-panel p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-extrabold tracking-wide text-white">
-              7D
-            </span>
-            <button
-              onClick={() => onNavigate('studio')}
-              aria-label="Open Studio"
-              className="grid h-7 w-7 place-items-center rounded-full border border-white/55 bg-white/18 text-white shadow-2xs transition hover:bg-white/30 cursor-pointer"
-            >
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="grid h-28 grid-cols-7 items-end gap-2 pt-1">
-            {CHART_SETS['7D'].map((d) => (
-              <div key={d.day} className="flex flex-col items-center gap-1.5">
-                <div className="flex h-[84px] w-full items-end justify-center gap-1">
-                  <div
-                    style={{ height: `${Math.max(14, d.focus)}%` }}
-                    className="w-2.5 rounded-t-full bg-gradient-to-b from-[#7dd3fc] to-[#2563eb] shadow-[0_0_10px_rgba(56,189,248,0.45)]"
-                  />
-                  <div
-                    style={{ height: `${Math.max(10, d.study)}%` }}
-                    className="w-2.5 rounded-t-full bg-gradient-to-b from-[#ddd6fe] to-[#8b5cf6] shadow-[0_0_10px_rgba(167,139,250,0.35)]"
-                  />
+          <div className={`lg-mobile-panel flex flex-col justify-between ${isPhoneLandscape ? 'p-3' : 'p-4'}`}>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-extrabold tracking-wide text-white">
+                7D
+              </span>
+              <button
+                onClick={() => onNavigate('studio')}
+                aria-label="Open Studio"
+                className="grid h-7 w-7 place-items-center rounded-full border border-white/55 bg-white/18 text-white shadow-2xs transition hover:bg-white/30 cursor-pointer"
+              >
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className={`grid grid-cols-7 items-end gap-2 pt-1 ${isPhoneLandscape ? 'h-24' : 'h-28'}`}>
+              {CHART_SETS['7D'].map((d) => (
+                <div key={d.day} className="flex flex-col items-center gap-1.5">
+                  <div className={`flex w-full items-end justify-center gap-1 ${isPhoneLandscape ? 'h-[68px]' : 'h-[84px]'}`}>
+                    <div
+                      style={{ height: `${Math.max(14, d.focus)}%` }}
+                      className="w-2.5 rounded-t-full bg-gradient-to-b from-[#7dd3fc] to-[#2563eb] shadow-[0_0_10px_rgba(56,189,248,0.45)]"
+                    />
+                    <div
+                      style={{ height: `${Math.max(10, d.study)}%` }}
+                      className="w-2.5 rounded-t-full bg-gradient-to-b from-[#ddd6fe] to-[#8b5cf6] shadow-[0_0_10px_rgba(167,139,250,0.35)]"
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold text-white/75">
+                    {d.shortDay}
+                  </span>
                 </div>
-                <span className="text-[10px] font-bold text-white/75">
-                  {d.shortDay}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </div>

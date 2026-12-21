@@ -57,6 +57,8 @@ function extractYouTubeId(input) {
 
 export default function StudioScreen({
   isMobile,
+  isLandscape = false,
+  isPhoneLandscape = false,
   lang,
   pinnedTask,
   shieldEnabled,
@@ -146,7 +148,9 @@ export default function StudioScreen({
     <div
       className={`grid flex-1 items-center ${
         isMobile
-          ? 'min-h-full grid-cols-1 content-center gap-3 pt-0.5 pb-1 md:gap-6'
+          ? isLandscape
+            ? 'min-h-full grid-cols-[0.95fr_1.05fr] gap-4 pt-0 pb-1'
+            : 'min-h-full grid-cols-1 content-center gap-3 pt-0.5 pb-1 md:gap-6'
           : 'min-h-[calc(100vh-130px)] grid-cols-1 gap-8 lg:grid-cols-[1.08fr_0.92fr]'
       }`}
     >
@@ -184,7 +188,11 @@ export default function StudioScreen({
         </div>
 
         {/* Hero Floating Crystal Liquid Glass Timer Orb */}
-        <div className={`relative flex items-center justify-center ${isMobile ? 'my-3' : 'my-8'}`}>
+        <div
+          className={`relative flex items-center justify-center ${
+            isPhoneLandscape ? 'my-1.5' : isMobile ? 'my-3' : 'my-8'
+          }`}
+        >
           {/* Subtle Ambient Breathing Halo */}
           <motion.div
             animate={
@@ -194,16 +202,18 @@ export default function StudioScreen({
             }
             transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
             className={`pointer-events-none absolute rounded-full bg-gradient-to-tr blur-2xl ${haloClass} ${
-              isMobile ? 'h-48 w-48' : 'h-72 w-72'
+              isPhoneLandscape ? 'h-36 w-36' : isMobile ? 'h-48 w-48' : 'h-72 w-72'
             }`}
           />
 
           {/* Outer Concentric Frosted Glass Orb */}
           <div
             className={`relative grid place-items-center rounded-full border-[1.75px] border-white/75 bg-gradient-to-br from-white/30 via-sky-200/16 to-slate-900/24 shadow-[0_24px_60px_rgba(10,28,72,0.28),inset_0_2px_4px_rgba(255,255,255,0.75)] backdrop-blur-xl ${
-              isMobile
-                ? 'h-[168px] w-[168px] min-[390px]:h-[188px] min-[390px]:w-[188px] md:h-[256px] md:w-[256px]'
-                : 'h-[276px] w-[276px]'
+              isPhoneLandscape
+                ? 'h-[148px] w-[148px]'
+                : isMobile
+                  ? 'h-[168px] w-[168px] min-[390px]:h-[188px] min-[390px]:w-[188px] md:h-[256px] md:w-[256px]'
+                  : 'h-[276px] w-[276px]'
             }`}
           >
             <svg className="h-[92%] w-[92%] -rotate-90" viewBox="0 0 216 216">
@@ -240,9 +250,11 @@ export default function StudioScreen({
               {/* Countdown Digits */}
               <span
                 className={`font-extrabold leading-none tracking-tight tabular-nums text-white drop-shadow-[0_3px_14px_rgba(10,28,72,0.5)] ${
-                  isMobile
-                    ? 'text-[36px] min-[390px]:text-[40px] md:text-[54px]'
-                    : 'text-[58px]'
+                  isPhoneLandscape
+                    ? 'text-[30px]'
+                    : isMobile
+                      ? 'text-[36px] min-[390px]:text-[40px] md:text-[54px]'
+                      : 'text-[58px]'
                 }`}
               >
                 {mins}:{secs}

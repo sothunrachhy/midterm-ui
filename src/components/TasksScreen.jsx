@@ -4,6 +4,7 @@ import { Check, Clock, Pin, Plus, Trash2 } from 'lucide-react';
 
 export default function TasksScreen({
   isMobile,
+  isLandscape = false,
   lang,
   tasks,
   onOpenAdd,
@@ -81,7 +82,15 @@ export default function TasksScreen({
       </div>
 
       {/* Floating Individual Frosted Liquid Glass Task Pills */}
-      <div className={isMobile ? 'space-y-2.5' : 'space-y-3'}>
+      <div
+        className={
+          isMobile && isLandscape
+            ? 'grid grid-cols-2 gap-2.5'
+            : isMobile
+              ? 'space-y-2.5'
+              : 'space-y-3'
+        }
+      >
         <AnimatePresence mode="popLayout">
           {filteredTasks.length === 0 ? (
             <motion.div

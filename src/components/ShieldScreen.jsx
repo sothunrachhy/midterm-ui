@@ -106,6 +106,8 @@ function DeskIcon({ id }) {
 
 export default function ShieldScreen({
   isMobile,
+  isLandscape = false,
+  isPhoneLandscape = false,
   lang,
   shieldEnabled,
   onToggleShield,
@@ -190,7 +192,15 @@ export default function ShieldScreen({
         </button>
       </div>
 
-      <div className={`grid gap-3 ${isMobile ? 'grid-cols-1 md:grid-cols-2 md:gap-4' : 'grid-cols-2 gap-4'}`}>
+      <div
+        className={`grid gap-3 ${
+          isMobile
+            ? isLandscape
+              ? 'grid-cols-2 gap-3'
+              : 'grid-cols-1 md:grid-cols-2 md:gap-4'
+            : 'grid-cols-2 gap-4'
+        }`}
+      >
         {/* Desk: 2x2 Interactive Liquid Glass Tiles */}
         <div className={`${glassCard} ${isMobile ? 'p-3.5' : 'p-5'}`}>
           <div className="mb-2.5 flex items-center justify-between">
